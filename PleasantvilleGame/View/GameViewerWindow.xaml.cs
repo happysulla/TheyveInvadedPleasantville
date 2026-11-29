@@ -2245,10 +2245,10 @@ namespace PleasantvilleGame
             Canvas.SetTop(img, killed.Location.Y);
          }
          //---------------------------------------------------------------
-         IMapPoint mpCenterControlled = Territory.GetCenterPointControlled(gi.Stacks); // <cgs> TEST
-         CreateEllipse(mpCenterControlled, Utilities.theTownControlledBrush);          // <cgs> TEST
-         IMapPoint mpCenterAlien = Territory.GetCenterPointAlien(gi.Stacks);           // <cgs> TEST
-         CreateEllipse(mpCenterAlien, Utilities.theAlienControlledBrush);              // <cgs> TEST
+         //IMapPoint mpCenterControlled = Territory.GetCenterPointControlled(gi.Stacks); // <cgs> TEST
+         //CreateEllipse(mpCenterControlled, Utilities.theTownControlledBrush);          // <cgs> TEST
+         //IMapPoint mpCenterAlien = Territory.GetCenterPointAlien(gi.Stacks);           // <cgs> TEST
+         //CreateEllipse(mpCenterAlien, Utilities.theAlienControlledBrush);              // <cgs> TEST
          //---------------------------------------------------------------
          Logger.Log(LogEnum.LE_SHOW_STACK_VIEW, "UpdateCanvasMain_MapItems(): " + gi.Stacks.ToString());
          foreach (IStack stack in gi.Stacks)
@@ -2263,11 +2263,11 @@ namespace PleasantvilleGame
                   Logger.Log(LogEnum.LE_ERROR, "UpdateCanvasMain_MapItems(): mi=null");
                   return false;
                }
-               if (("Zebulon" == mi.Name) && (false == gi.Zebulon.IsAlienKnown))            // <cgs> - TEST 
-               {                                                                            // <cgs> - TEST 
-                  CreateEllipse(gi.Zebulon.TerritoryCurrent.CenterPoint, Brushes.Black);    // <cgs> - TEST 
-                  continue;                                                                 // <cgs> - TEST 
-               }                                                                             // <cgs> - TEST 
+               //if (("Zebulon" == mi.Name) && (false == gi.Zebulon.IsAlienKnown))            // <cgs> - TEST 
+               //{                                                                            // <cgs> - TEST 
+               //   CreateEllipse(gi.Zebulon.TerritoryCurrent.CenterPoint, Brushes.Black);    // <cgs> - TEST 
+               //   continue;                                                                 // <cgs> - TEST 
+               //}                                                                             // <cgs> - TEST 
                //---------------------------------------------
                Button? b = myButtons.Find(mi.Name);
                if (null != b)

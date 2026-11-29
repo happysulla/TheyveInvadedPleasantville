@@ -522,6 +522,28 @@ namespace PleasantvilleGame
          }
          return returnTerritories;
       }
+      public static ITerritories GetTerritoriesIntersecting(IMapItem mi1, ITerritories mi2Territories)
+      {
+         ITerritories returnTerritories = new Territories();
+         ITerritories mi1Territories = Territory.GetTerritoriesWithinRange(mi1.TerritoryCurrent, mi1.Movement);
+         if (mi1Territories.Count < mi2Territories.Count)
+         {
+            foreach (ITerritory t in mi1Territories)
+            {
+               if (true == mi2Territories.Contains(t))
+                  returnTerritories.Add(t); // add territory that does overlap mi1 and mi2
+            }
+         }
+         else
+         {
+            foreach (ITerritory t in mi2Territories)
+            {
+               if (true == mi1Territories.Contains(t))
+                  returnTerritories.Add(t); // add territory that does overlap mi1 and mi2
+            }
+         }
+         return returnTerritories;
+      }
       public static IMapItems GetMapItemsOfInterest(IStacks stacks, ITerritories sTerritories, IMapItem mi1, bool isAbleToMoveTo = true)
       {
          ITerritories territories1 = GetTerritoriesWithinRange(mi1.TerritoryCurrent, mi1.Movement);
@@ -559,21 +581,50 @@ namespace PleasantvilleGame
          int count = 1;
          foreach (IMapItem mi in stack.MapItems)
          {
-            if ((true == movingMi.IsControlled) && (true == mi.IsControlled) && (false == mi.IsTiedUp))
-               ++count;
-            else if ((true == movingMi.IsAlienKnown) && (true == mi.IsAlienKnown) && (false == mi.IsTiedUp) && ("Zebulon" != mi.Name))
-               ++count;
-            else if (false == mi.IsTiedUp)
-               ++count;
+            bool isUncontrolled = mi.IsUncontrolled();
+            if (true == movingMi.IsControlled)
+            {
+               if ((true == mi.IsControlled) && (false == mi.IsTiedUp))
+                  ++count;
+            }
+            else if ((true == movingMi.IsAlienKnown) && (true == mi.IsAlienKnown))
+            {
+               if ( ("Zebulon" != mi.Name) && (false == mi.IsTiedUp))
+                  ++count;
+            }
+            else if ( (true == movingMi.IsAlienUnknown) && ((true == isUncontrolled) ||(true == mi.IsAlienUnknown)) )
+            {
+               if (("Zebulon" != mi.Name) && (false == mi.IsTiedUp))
+                  ++count;
+            }
+            else if ((true == movingMi.IsUncontrolled()) && ((true == isUncontrolled) || (true == mi.IsAlienUnknown)) )
+            {
+               if (("Zebulon" != mi.Name) && (false == mi.IsTiedUp))
+                  ++count;
+            }
          }
          return count;
 		}
       public static int GetStackingCountKnownAlien(IStack? stack)
       {
+         if (null == stack)
+            return 0;
          int count = 0;
          foreach (IMapItem mi in stack.MapItems)
          {
             if ((true == mi.IsAlienKnown) && (false == mi.IsTiedUp) && ("Zebulon" != mi.Name))
+               ++count;
+         }
+         return count;
+      }
+      public static int GetStackingCountAlien(IStack? stack)
+      {
+         if (null == stack)
+            return 0;
+         int count = 0;
+         foreach (IMapItem mi in stack.MapItems)
+         {
+            if ((true == mi.IsAlien()) && (false == mi.IsTiedUp) && ("Zebulon" != mi.Name))
                ++count;
          }
          return count;
