@@ -357,7 +357,7 @@ namespace PleasantvilleGame
             closeMapItems = closeMapItems.Shuffle();
             foreach (IMapItem closeMapItem in closeMapItems)
             {
-               if ((true == closeMapItem.IsKnockedout) || (true == closeMapItem.IsTiedUp) || (true == closeMapItem.IsKilled) || ("Zebulon" == closeMapItem.Name) || (true == closeMapItem.IsStunned) || (true == closeMapItem.IsWary) || (true == closeMapItem.IsControlled) || (true == closeMapItem.IsAlien()))
+               if ((true == closeMapItem.IsSurrendered) || (true == closeMapItem.IsKnockedout) || (true == closeMapItem.IsTiedUp) || (true == closeMapItem.IsKilled) || ("Zebulon" == closeMapItem.Name) || (true == closeMapItem.IsStunned) || (true == closeMapItem.IsWary) || (true == closeMapItem.IsControlled) || (true == closeMapItem.IsAlien()))
                   continue;
                if ((true == closeMapItem.IsMovingThisTurn) && (true == candidate.IsMovingThisTurn))
                   continue;
@@ -415,7 +415,7 @@ namespace PleasantvilleGame
          {
             foreach (IMapItem mi in stack.MapItems)
             {
-               if ((true == mi.IsMovingThisTurn) || (true == mi.IsKnockedout) || (true == mi.IsTiedUp) || (true == mi.IsKilled) || ("Zebulon" == mi.Name) || (true == mi.IsStunned) || (true == mi.IsWary) || (true==mi.IsAlien()) )
+               if ((true == mi.IsMovingThisTurn) || (true == mi.IsSurrendered) || (true == mi.IsKnockedout) || (true == mi.IsTiedUp) || (true == mi.IsKilled) || ("Zebulon" == mi.Name) || (true == mi.IsStunned) || (true == mi.IsWary) || (true==mi.IsAlien()) )
                   continue;
                else if (true == mi.IsControlled)
                   townPeoples.Add(mi);
@@ -466,7 +466,7 @@ namespace PleasantvilleGame
             {
                foreach (IMapItem closeMapItem in closeMapItems)
                {
-                  if ((true == closeMapItem.IsKnockedout) || (true == closeMapItem.IsTiedUp) || (true == closeMapItem.IsKilled) || ("Zebulon" == closeMapItem.Name) || (true == closeMapItem.IsStunned) || (true == closeMapItem.IsWary) || (true == closeMapItem.IsControlled))
+                  if ((true == closeMapItem.IsSurrendered) || (true == closeMapItem.IsKnockedout) || (true == closeMapItem.IsTiedUp) || (true == closeMapItem.IsKilled) || ("Zebulon" == closeMapItem.Name) || (true == closeMapItem.IsStunned) || (true == closeMapItem.IsWary) || (true == closeMapItem.IsControlled))
                      continue;
                   if ((true == closeMapItem.IsMovingThisTurn) && (true == candidate.IsMovingThisTurn))
                      continue;
@@ -528,7 +528,7 @@ namespace PleasantvilleGame
          {
             foreach (IMapItem mi in stack.MapItems)
             {
-               if ((true == mi.IsMovingThisTurn) || (true == mi.IsKnockedout) || (true == mi.IsTiedUp) || (true == mi.IsKilled) || ("Zebulon" == mi.Name) || (true == mi.IsStunned) || (true == mi.IsWary))
+               if ((true == mi.IsSurrendered) || (true == mi.IsMovingThisTurn) || (true == mi.IsKnockedout) || (true == mi.IsTiedUp) || (true == mi.IsKilled) || ("Zebulon" == mi.Name) || (true == mi.IsStunned) || (true == mi.IsWary))
                   continue;
                else if (true == mi.IsAlien())
                   aliens.Add(mi);
@@ -552,7 +552,7 @@ namespace PleasantvilleGame
          {
             foreach (IMapItem mi in stack.MapItems)
             {
-               if ((true == mi.IsKnockedout) || (true == mi.IsTiedUp) || (true == mi.IsKilled) || ("Zebulon" == mi.Name) || (true == mi.IsStunned) || (true == mi.IsWary))
+               if ((true == mi.IsSurrendered) || (true == mi.IsKnockedout) || (true == mi.IsTiedUp) || (true == mi.IsKilled) || ("Zebulon" == mi.Name) || (true == mi.IsStunned) || (true == mi.IsWary))
                   continue;
                else if (true == mi.IsAlien())
                   aliens.Add(mi);
@@ -805,6 +805,96 @@ namespace PleasantvilleGame
             if (false == ChooseBestMoveMetrics(ref stacks, alienMoveMetrics, candidate, ref candidateMoves))
             {
                Logger.Log(LogEnum.LE_ERROR, "Add_ZebulonGuardMoves(): Choose_BestMoveMetrics() returned false");
+               return false;
+            }
+         }
+         return true;
+      }
+      public bool CreateAlienControlledGuardMoves(IStacks stacks, IMapPoint mpZebulon, ref IMetricAlienMoves candidateMoves)
+      {
+         IMapItems townPeoples = new MapItems();
+         IMapItems aliens = new MapItems();
+         IMapItems t = new MapItems();
+         foreach (IStack stack in stacks)
+         {
+            foreach (IMapItem mi in stack.MapItems)
+            {
+               if ((true == mi.IsSurrendered) || (true == mi.IsKilled) || ("Zebulon" == mi.Name) || (true == mi.IsWary))
+                  continue;
+               else if (true == mi.IsAlien())
+                  aliens.Add(mi);
+               else if (true == mi.IsControlled)
+                  townPeoples.Add(mi);
+            }
+         }
+         aliens = aliens.Shuffle();
+         townPeoples = townPeoples.Shuffle();
+         //------------------------------------------
+         IMapPoint mpCenterControlled = Territory.GetCenterPointControlled(stacks);
+         IMapPoint mpCenterAlien = Territory.GetCenterPointAlien(stacks);
+         //------------------------------------------
+         foreach (IMapItem candidate in aliens) // move aliens to Zebulon location when possible - then move to adjacent hexes to doors in same building
+         {
+            IMetricAlienMoves alienMoveMetrics = new MetricAlienMoves();
+            IMapItems closeMapItems = Territory.GetMapItemsOfInterest(stacks, Territories.theTerritories, candidate); // MapItems this mapitem can move to
+            IMapItems alienCloseMapItems = new MapItems();
+            foreach(IMapItem mi in closeMapItems)
+            {
+               if (true == mi.IsAlien())
+                  alienCloseMapItems.Add(mi);
+            }
+            foreach (IMapItem alienCloseMapItem in alienCloseMapItems)
+            {
+               if ( (true == alienCloseMapItem.IsSurrendered) || (true == alienCloseMapItem.IsKilled) || ("Zebulon" == alienCloseMapItem.Name) || (true == alienCloseMapItem.IsStunned) )
+                  continue;
+               if ((true == alienCloseMapItem.IsMovingThisTurn) && (true == candidate.IsMovingThisTurn))
+                  continue;
+               if (alienCloseMapItem.TerritoryCurrent.ToString() == candidate.TerritoryCurrent.ToString())
+                  continue;
+               IStack? candidateStack = stacks.Find(candidate.TerritoryCurrent);
+               int candidateStackCount = Territory.GetStackingCountAlien(candidateStack);
+               IStack? closeMapItemStack = stacks.Find(alienCloseMapItem.TerritoryCurrent);
+               int closeMapItemStackCount = Territory.GetStackingCountAlien(closeMapItemStack);
+               if ((MAX_STACKING_COUNT <= candidateStackCount) && (MAX_STACKING_COUNT <= closeMapItemStackCount))  // do not move to stack that is already overfull
+                  continue;
+               //------------------------------------------
+               IMetricAlienMove mamCandidateMove = new MetricAlienMove(candidate, alienCloseMapItem.TerritoryCurrent);
+               IMetricAlienMove mamCloseItemMove = new MetricAlienMove(alienCloseMapItem, candidate.TerritoryCurrent);
+               bool isCloseMapItemWithinRange = Territory.IsMapItemWithingRange(candidate, alienCloseMapItem);
+               //------------------------------------------
+               if ((closeMapItemStackCount <= MAX_STACKING_COUNT) && (false == candidate.IsMovingThisTurn))
+                  mamCandidateMove.SetTotalMetric(stacks, mpZebulon, mpCenterAlien, mpCenterControlled);
+               mamCandidateMove.MetricTownCenter = -mamCandidateMove.MetricTownCenter; // want to be near other Towncontrolled units
+               mamCandidateMove.MetricTotal -= 2 * mamCandidateMove.MetricTownCenter;
+               //------------------------------------------
+               if ((candidateStackCount <= MAX_STACKING_COUNT) && (false == alienCloseMapItem.IsMovingThisTurn) && (true == isCloseMapItemWithinRange))
+                  mamCloseItemMove.SetTotalMetric(stacks, mpZebulon, mpCenterAlien, mpCenterControlled);
+               mamCloseItemMove.MetricTownCenter = -mamCloseItemMove.MetricTownCenter; // want to be near other Towncontrolled units
+               mamCloseItemMove.MetricTotal -= 2 * mamCloseItemMove.MetricTownCenter;
+               //------------------------------------------
+               if (mamCloseItemMove.MetricTotal < mamCandidateMove.MetricTotal)
+               {
+                  IStack? targetStack = stacks.Find(mamCandidateMove.TargetTerritory);
+                  if (null == targetStack)
+                     Logger.Log(LogEnum.LE_SHOW_ALIEN_MOVE_METRIC, "Add_AlienControlledMoves(): nnnnnnnnnnnnnnnnnnnnnnnn " + candidate.Name + "-->" + alienCloseMapItem.Name + " in " + mamCandidateMove.TargetTerritory.ToString());
+                  else
+                     Logger.Log(LogEnum.LE_SHOW_ALIEN_MOVE_METRIC, "Add_AlienControlledMoves(): nnnnnnnnnnnnnnnnnnnnnnnn " + candidate.Name + "-->" + alienCloseMapItem.Name + " targetStack=" + targetStack.ToString());
+                  alienMoveMetrics.Add(mamCandidateMove);
+               }
+               else
+               {
+                  IStack? targetStack = stacks.Find(mamCloseItemMove.TargetTerritory);
+                  if (null == targetStack)
+                     Logger.Log(LogEnum.LE_SHOW_ALIEN_MOVE_METRIC, "Add_AlienControlledMoves(): nnnnnnnnnnnnnnnnnnnnnnnn " + candidate.Name + "<--" + alienCloseMapItem.Name + " in " + mamCloseItemMove.TargetTerritory.ToString());
+                  else
+                     Logger.Log(LogEnum.LE_SHOW_ALIEN_MOVE_METRIC, "Add_AlienControlledMoves(): nnnnnnnnnnnnnnnnnnnnnnnn " + candidate.Name + "<--" + alienCloseMapItem.Name + " targetStack=" + targetStack.ToString());
+                  alienMoveMetrics.Add(mamCloseItemMove);
+               }
+            }
+            //------------------------------------------------
+            if (false == ChooseBestMoveMetrics(ref stacks, alienMoveMetrics, candidate, ref candidateMoves))
+            {
+               Logger.Log(LogEnum.LE_ERROR, "Add_AlienControlledMoves(): Choose_BestMoveMetrics() returned false");
                return false;
             }
          }

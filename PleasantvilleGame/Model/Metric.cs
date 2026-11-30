@@ -277,7 +277,7 @@ namespace PleasantvilleGame
          int normalizedDiff = Math.Min( 70, (int)(70 * diff / 300));
          MetricTownCenter = normalizedEnd + normalizedDiff;
       }
-      public void SetMetricGuard(IStack? stack, IStacks stacks, bool isPremove)
+      public void SetMetricGuard(IStack? stack, IStacks stacks)
       {
          MetricGuard = 0;
       }
@@ -291,7 +291,7 @@ namespace PleasantvilleGame
          MetricZebulon = GetClosestDistanceMetric(centerZebulon, TargetTerritory);
          SetMetricAlienCenter(centerAlien, this.MovingMapItem.TerritoryStarting, TargetTerritory);
          SetMetricTownCenter(centerControlled, this.MovingMapItem.TerritoryStarting, TargetTerritory);
-         SetMetricGuard(targetStack, stacks, true);
+         SetMetricGuard(targetStack, stacks);
          MetricTotal = MetricFixStacking + MetricDenyTown + MetricObs + MetricLeaving + MetricTakeover + MetricZebulon + MetricAlienCenter + MetricTownCenter + MetricGuard + MetricGuardZebulon;
       }
       public void UpdateTotalMetric(IStacks stacks)
