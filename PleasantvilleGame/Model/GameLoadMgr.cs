@@ -417,12 +417,12 @@ namespace PleasantvilleGame
                reader.Read();
                if (false == reader.IsStartElement())
                {
-                  Logger.Log(LogEnum.LE_ERROR, "ReadXml_Territories(): IsStartElement(Adjacents)=false");
+                  Logger.Log(LogEnum.LE_ERROR, "ReadXml_Territories(): IsStartElement(Observations)=false");
                   return false;
                }
                if (reader.Name != "Observations")
                {
-                  Logger.Log(LogEnum.LE_ERROR, "ReadXml_Territories(): Adjacents != (node=" + reader.Name + ")");
+                  Logger.Log(LogEnum.LE_ERROR, "ReadXml_Territories(): Observations != (node=" + reader.Name + ")");
                   return false;
                }
                string? sCount4 = reader.GetAttribute("count");
@@ -437,7 +437,7 @@ namespace PleasantvilleGame
                   reader.Read();
                   if (false == reader.IsStartElement())
                   {
-                     Logger.Log(LogEnum.LE_ERROR, "ReadXml_Territories(): IsStartElement(adjacent)=false");
+                     Logger.Log(LogEnum.LE_ERROR, "ReadXml_Territories(): IsStartElement(observtion)=false");
                      return false;
                   }
                   if (reader.Name != "observation")
@@ -461,6 +461,48 @@ namespace PleasantvilleGame
                }
                if (0 < count4)
                   reader.Read(); // get past </Observations> tag
+               //--------------------------------------
+               reader.Read();
+               if (false == reader.IsStartElement())
+               {
+                  Logger.Log(LogEnum.LE_ERROR, "ReadXml_Territories(): IsStartElement(ZebulonGuards)=false");
+                  return false;
+               }
+               if (reader.Name != "ZebulonGuards")
+               {
+                  Logger.Log(LogEnum.LE_ERROR, "ReadXml_Territories(): ZebulonGuards != (node=" + reader.Name + ")");
+                  return false;
+               }
+               string? sCount5 = reader.GetAttribute("count");
+               if (null == sCount5)
+               {
+                  Logger.Log(LogEnum.LE_ERROR, "ReadXml_Territories(): GetAttribute(sCount5)=null");
+                  return false;
+               }
+               int count5 = int.Parse(sCount5);
+               for (int i5 = 0; i5 < count5; ++i5)
+               {
+                  reader.Read();
+                  if (false == reader.IsStartElement())
+                  {
+                     Logger.Log(LogEnum.LE_ERROR, "ReadXml_Territories(): IsStartElement(guard)=false");
+                     return false;
+                  }
+                  if (reader.Name != "guard")
+                  {
+                     Logger.Log(LogEnum.LE_ERROR, "ReadXml_Territories(): guard != (node=" + reader.Name + ")");
+                     return false;
+                  }
+                  string? sGuard = reader.GetAttribute("value");
+                  if (null == sGuard)
+                  {
+                     Logger.Log(LogEnum.LE_ERROR, "ReadXml_Territories(): GetAttribute(sGuard)=null");
+                     return false;
+                  }
+                  territory.ZebulonGuards.Add(sGuard);
+               }
+               if (0 < count5)
+                  reader.Read(); // get past </ZebulonGuard> tag
                //--------------------------------------
                territories.Add(territory);
                reader.Read(); // get past </Territory> tag
@@ -597,10 +639,9 @@ namespace PleasantvilleGame
                XmlNode? nodeAdjacents = territoryNode.AppendChild(elemAdjacents);
                if (null == nodeAdjacents)
                {
-                  Logger.Log(LogEnum.LE_ERROR, "CreateXml_Territories(): AppendChild(nodePoints) returned null");
+                  Logger.Log(LogEnum.LE_ERROR, "CreateXml_Territories(): AppendChild(nodeAdjacents) returned null");
                   return false;
                }
-               //---------------------------------
                foreach (string s in t.Adjacents)
                {
                   elem = aXmlDocument.CreateElement("adjacent");
@@ -631,7 +672,6 @@ namespace PleasantvilleGame
                   Logger.Log(LogEnum.LE_ERROR, "CreateXml_Territories(): AppendChild(nodeObservations) returned null");
                   return false;
                }
-               //---------------------------------
                foreach( var kvp in t.Observations )
                {
                   elem = aXmlDocument.CreateElement("observation");
@@ -646,6 +686,36 @@ namespace PleasantvilleGame
                   if (null == node)
                   {
                      Logger.Log(LogEnum.LE_ERROR, "CreateXml_Territories(): AppendChild(nodeObservations) returned null");
+                     return false;
+                  }
+               }
+               //-----------------------------------------------------------
+               XmlElement? elemGuards = aXmlDocument.CreateElement("ZebulonGuards");
+               if (null == elemGuards)
+               {
+                  Logger.Log(LogEnum.LE_ERROR, "CreateXml_Territories(): CreateElement(elemGuards) returned null");
+                  return false;
+               }
+               elemGuards.SetAttribute("count", t.ZebulonGuards.Count.ToString());
+               XmlNode? nodeGuards= territoryNode.AppendChild(elemGuards);
+               if (null == nodeGuards)
+               {
+                  Logger.Log(LogEnum.LE_ERROR, "CreateXml_Territories(): AppendChild(nodeGuards) returned null");
+                  return false;
+               }
+               foreach (string s in t.ZebulonGuards)
+               {
+                  elem = aXmlDocument.CreateElement("guard");
+                  if (null == elem)
+                  {
+                     Logger.Log(LogEnum.LE_ERROR, "CreateXml_Territories(): CreateElement(guard) returned null");
+                     return false;
+                  }
+                  elem.SetAttribute("value", s);
+                  node = nodeAdjacents.AppendChild(elem);
+                  if (null == node)
+                  {
+                     Logger.Log(LogEnum.LE_ERROR, "CreateXml_Territories(): AppendChild(elemGuards) returned null");
                      return false;
                   }
                }

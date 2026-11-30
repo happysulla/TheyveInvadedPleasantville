@@ -18,6 +18,7 @@ namespace PleasantvilleGame
 		public List<IMapPoint> Points { get; set; } = new List<IMapPoint>();
 		public List<String> Adjacents { get; set; } = new List<String>();
 		public Dictionary<String, double> Observations { get; set; } = new Dictionary<String, double>();
+      public List<String> ZebulonGuards { get; } = new List<String>();
       public bool IsBuilding()
       {
          int arraySize = TableMgr.theBuildingSizes.GetLength(0);

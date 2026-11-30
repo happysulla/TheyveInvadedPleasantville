@@ -11,6 +11,7 @@ namespace PleasantvilleGame
       List<IMapPoint> Points { set; get; }
       List<String> Adjacents { get; }
       Dictionary<String, double> Observations { set;  get; } // observation from this terriotry occurs with this probability
+      List<String> ZebulonGuards { get; }
       bool IsBuilding();
    }
    //--------------------------------------------------------
