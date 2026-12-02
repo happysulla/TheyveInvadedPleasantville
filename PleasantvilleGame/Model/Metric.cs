@@ -290,7 +290,10 @@ namespace PleasantvilleGame
          else if( true == MovingMapItem.IsAlienUnknown)
             MetricGuard = 35;
          else
-            MetricGuard = Utilities.RandomGenerator.Next(15);
+         {
+            MetricGuard = 0;
+            return;
+         }
          if (null != currentStack)
          {
             foreach (IMapItem mi in currentStack.MapItems)
@@ -306,18 +309,28 @@ namespace PleasantvilleGame
             }
          }
          int alienCombatInTargetStack = 0;
-         if (null != targetStack)
+         int townCombatInTargetStack = 0;
+         if (null == targetStack)
+         {
+            MetricGuard = 0;
+         }
+         else
          {
             foreach (IMapItem mi in targetStack.MapItems)
             {
-               if ((true == mi.IsKilled) || (true == mi.IsKnockedout) || (true == mi.IsSurrendered) )  // Unconscious, dead, or surrendered cannot partipate
+               if ((true == mi.IsKilled) || (true == mi.IsKnockedout) || (true == mi.IsSurrendered) || (mi.Name == MovingMapItem.Name) )  // Unconscious, dead, or surrendered cannot partipate
                   continue;
                else if (true == mi.IsControlled)
                {
                   if (true == mi.IsStunned)
+                  {
                      MetricGuard += 50;
+                  }
                   else
+                  {
+                     townCombatInTargetStack += mi.Combat;
                      MetricGuard += 5;
+                  }
                }
                else if ((true == mi.IsAlienUnknown) && ("Zebulon" != mi.Name)) // dont count Zebulon
                {
@@ -330,8 +343,19 @@ namespace PleasantvilleGame
                   MetricGuard += 16;
                }
                else if (true == mi.IsWary)
+               {
                   MetricGuard += 20;
+               }
             }
+         }
+         if( 0 == alienCombatInTargetStack)
+         {
+            MetricGuard = 0;
+            return;
+         }
+         else
+         {
+            alienCombatInTargetStack += MovingMapItem.Combat;
          }
          //-----------------------------
          IMapItems withinRangeTownPeoples = new MapItems();
@@ -347,7 +371,6 @@ namespace PleasantvilleGame
          }
          withinRangeTownPeoples = withinRangeTownPeoples.SortOnCombat();
          int maxCount = Math.Min(3, withinRangeTownPeoples.Count);
-         int townCombatInTargetStack = 0;
          for (int i = 0; i < maxCount; ++i)
          {
             IMapItem? townPerson = withinRangeTownPeoples[i];

@@ -421,6 +421,7 @@ namespace PleasantvilleGame
       public static bool IsMapItemWithingRange(IMapItem moving, ITerritory target)
       {
          ITerritories territories = GetTerritoriesWithinRange(moving.TerritoryCurrent, moving.Movement);
+         Logger.Log(LogEnum.LE_SHOW_TERRITORIES, "Get_TerritoriesWithinRange(): mi=" + moving.Name + " m=" + moving.Movement + " territories=" + territories.ToString());
          if (true == territories.Contains(target))
             return true;
          else

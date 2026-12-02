@@ -1001,7 +1001,7 @@ namespace PleasantvilleGame
                bestMoves = moveMetrics.Clone();
                Logger.Log(LogEnum.LE_SHOW_ALIEN_MOVE_METRIC, "Find_BestMoves(): ***" + maxValue.ToString() + "->" + tempValue.ToString() + "*** bestMoves=" + bestMoves.ToString());
                foreach (IMetricAlienMove mam in moveMetrics)
-                  Logger.Log(LogEnum.LE_SHOW_ALIEN_MOVE_METRIC, "Add_MoveAwayFromControlledMoves(): " + mam.ToString());
+                  Logger.Log(LogEnum.LE_SHOW_ALIEN_MOVE_METRIC, "Find_BestMoves(): " + mam.ToString());
                maxValue = tempValue;
             }
          }
