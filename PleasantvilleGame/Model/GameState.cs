@@ -1253,7 +1253,7 @@ namespace PleasantvilleGame
                      else
                      {
                         GameEngine.theGameType = GameType.MultiPlayerHost;
-                          HostSessionResultDataTranferObject hostResult = GameEngine.theMultiplayerSessionManager.StartHosting(gi, hostDialog.SessionName, hostDialog.Port);
+                          HostSessionResultDataTranferObject hostResult = GameEngine.theMultiplayerSessionManager.StartHosting(gi, hostDialog.SessionName, hostDialog.Port, hostDialog.HostAddress);
                         if (false == hostResult.IsSuccess || null == hostResult.Session)
                         {
                            returnStatus = "Unable to host multiplayer game: " + hostResult.ErrorMessage;
@@ -1269,10 +1269,8 @@ namespace PleasantvilleGame
                            hostMessage.Append(hostResult.Session.SessionId);
                            hostMessage.Append("\nJoin Code: ");
                            hostMessage.Append(hostResult.Session.JoinCode);
-                           hostMessage.Append("\nAddress: ");
-                           hostMessage.Append(hostResult.Session.HostAddress);
-                           hostMessage.Append(":");
-                           hostMessage.Append(hostResult.Session.HostPort.ToString());
+                           hostMessage.Append("\nClient Address: ");
+                           hostMessage.Append(MultiplayerSessionManager.BuildServerAddress(hostResult.Session.HostAddress, hostResult.Session.HostPort));
                            hostMessage.Append("\n\nThis first scaffold hosts the Alien side locally and exposes a gRPC endpoint for the Town player.");
                            MessageBox.Show(hostMessage.ToString(), "Host Game");
                         }

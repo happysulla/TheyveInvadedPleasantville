@@ -24,22 +24,45 @@ namespace PleasantvilleGame.Networking
    public sealed class VisibleCounterDataTranferObject
    {
       public string Name { get; set; } = string.Empty;
+      public string TopImageName { get; set; } = string.Empty;
+      public string BottomImageName { get; set; } = string.Empty;
+      public string OverlayImageName { get; set; } = string.Empty;
+      public double Zoom { get; set; }
+      public bool IsAnimated { get; set; }
+      public double LocationX { get; set; }
+      public double LocationY { get; set; }
       public string TerritoryName { get; set; } = string.Empty;
       public string TerritorySubname { get; set; } = string.Empty;
       public int Movement { get; set; }
+      public int MovementOriginal { get; set; }
       public int MovementUsed { get; set; }
       public int Influence { get; set; }
       public int Combat { get; set; }
-      public bool IsControlledByLocalPlayer { get; set; }
-      public bool IsControlledByRemotePlayer { get; set; }
-      public bool IsAlienControlledVisible { get; set; }
+      public bool IsMoved { get; set; }
       public bool IsKnockedout { get; set; }
+      public bool IsKnockedoutThisTurn { get; set; }
+      public bool IsAlienKnownVisible { get; set; }
+      public bool IsAlienUnknownVisible { get; set; }
+      public bool IsControlledVisible { get; set; }
       public bool IsStunned { get; set; }
+      public bool IsStunnedThisTurn { get; set; }
       public bool IsSurrendered { get; set; }
       public bool IsTiedUp { get; set; }
       public bool IsWary { get; set; }
       public bool IsKilled { get; set; }
       public bool IsImplantHeld { get; set; }
+      public bool IsImplantRemovalAttempt { get; set; }
+      public bool IsInterrogated { get; set; }
+      public bool IsSkeptical { get; set; }
+      public bool IsMovingThisTurn { get; set; }
+      public bool IsConversedThisTurn { get; set; }
+      public bool IsInfluencedThisTurn { get; set; }
+      public bool IsCombatThisTurn { get; set; }
+      public bool IsImplantRemovalAttemptThisTurn { get; set; }
+      public bool IsObserveThisTurn { get; set; }
+      public bool IsObservedThisTurn { get; set; }
+      public bool IsTakenOverThisTurn { get; set; }
+      public bool IsSkepticalWhenTurningWaryThisTurn { get; set; }
    }
    //--------------------------------------------------
    public sealed class VisibleGameStateDataTranferObject
@@ -49,11 +72,9 @@ namespace PleasantvilleGame.Networking
       public string EventDisplayed { get; set; } = string.Empty;
       public string GamePhase { get; set; } = string.Empty;
       public int GameTurn { get; set; }
-      public int Day { get; set; }
-      public int InfluenceTotal { get; set; }
-      public int InfluenceTownspeople { get; set; }
-      public int InfluenceAlienUnknown { get; set; }
-      public int InfluenceAlienKnown { get; set; }
+      public string EndGameReason { get; set; } = string.Empty;
+      public int NumTownGuessesForZebulonLocation { get; set; }
+      public bool IsAlienAckedRandomMovement { get; set; }
       public List<VisibleCounterDataTranferObject> Counters { get; } = new List<VisibleCounterDataTranferObject>();
    }
    //--------------------------------------------------

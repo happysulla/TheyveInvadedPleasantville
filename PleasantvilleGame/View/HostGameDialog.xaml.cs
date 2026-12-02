@@ -1,16 +1,22 @@
 using System.Windows;
+using System.Windows.Controls;
 using MessageBox = System.Windows.MessageBox;
+using PleasantvilleGame.Networking;
 
 namespace PleasantvilleGame
 {
    public partial class HostGameDialog : Window
    {
       public string SessionName { get; private set; } = "Pleasantville Session";
-      public int Port { get; private set; } = 50051;
+      public int Port { get; private set; } = MultiplayerSessionManager.DEFAULT_HOST_PORT;
+      public string HostAddress { get; private set; } = "127.0.0.1";
 
       public HostGameDialog()
       {
          InitializeComponent();
+         HostAddressComboBox.ItemsSource = MultiplayerSessionManager.GetAdvertisedHostAddresses();
+         HostAddressComboBox.SelectedIndex = 0;
+         UpdateClientAddressPreview();
       }
 
       private void Ok_Click(object sender, RoutedEventArgs e)
@@ -28,9 +34,40 @@ namespace PleasantvilleGame
             return;
          }
 
+         string? hostAddress = HostAddressComboBox.SelectedItem as string;
+         if (string.IsNullOrWhiteSpace(hostAddress))
+         {
+            MessageBox.Show(this, "Select the host IP address to share with the Town player.", "Host Game", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+         }
+
          SessionName = sessionName;
          Port = port;
+         HostAddress = hostAddress;
          DialogResult = true;
+      }
+
+      private void HostAddressComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+      {
+         //UpdateClientAddressPreview();
+      }
+
+      private void PortTextBox_TextChanged(object sender, TextChangedEventArgs e)
+      {
+         UpdateClientAddressPreview();
+      }
+
+      private void UpdateClientAddressPreview()
+      {
+         //string hostAddress = HostAddressComboBox.SelectedItem as string ?? "127.0.0.1";
+         string hostAddress = "127.0.0.1";
+         int port = MultiplayerSessionManager.DEFAULT_HOST_PORT;
+         if (int.TryParse(PortTextBox.Text.Trim(), out int parsedPort) && parsedPort >= 1 && parsedPort <= 65535)
+         {
+            port = parsedPort;
+         }
+
+         //ClientAddressTextBox.Text = MultiplayerSessionManager.BuildServerAddress(hostAddress, port);
       }
    }
 }

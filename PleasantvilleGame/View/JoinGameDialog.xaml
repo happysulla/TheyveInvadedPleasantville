@@ -19,8 +19,8 @@
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <TextBlock Grid.Row="0" Grid.Column="0" Margin="0,0,12,8" VerticalAlignment="Center" Text="Server Address:" />
-        <TextBox Grid.Row="0" Grid.Column="1" Name="ServerAddressTextBox" Margin="0,0,0,8" MinWidth="260" Text="http://127.0.0.1:50051" />
+        <TextBlock Grid.Row="0" Grid.Column="0" Margin="0,0,12,8" VerticalAlignment="Center" Text="Host Address:" />
+        <TextBox Grid.Row="0" Grid.Column="1" Name="ServerAddressTextBox" Margin="0,0,0,8" MinWidth="260" Text="127.0.0.1:50051" />
 
         <TextBlock Grid.Row="1" Grid.Column="0" Margin="0,0,12,8" VerticalAlignment="Center" Text="Session Id:" />
         <TextBox Grid.Row="1" Grid.Column="1" Name="SessionIdTextBox" Margin="0,0,0,8" />
@@ -29,7 +29,7 @@
         <TextBox Grid.Row="2" Grid.Column="1" Name="JoinCodeTextBox" Margin="0,0,0,8" />
 
         <TextBlock Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,0,12" TextWrapping="Wrap">
-            The first scaffold joins as the Town side and fetches a role-filtered visible game snapshot from the host.
+            Enter the host IP address exactly as shown in the host dialog. You can paste either the raw IP and port or the full http address.
         </TextBlock>
 
         <StackPanel Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right">

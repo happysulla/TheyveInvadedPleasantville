@@ -16,6 +16,7 @@ namespace PleasantvilleGame.Networking
 {
    public sealed class MultiplayerSessionManager : IDisposable
    {
+      public const int DEFAULT_HOST_PORT = 50051;
       private static readonly HashSet<GameAction> theTownAllowedActions = new HashSet<GameAction>
       {
          GameAction.GameSetupStartingTownsplayerSetRoll,
@@ -67,7 +68,7 @@ namespace PleasantvilleGame.Networking
          }
       }
       //----------------------------------------------------------------------------------------
-      public HostSessionResultDataTranferObject StartHosting(IGameInstance gameInstance, string sessionName, int listenPort)
+      public HostSessionResultDataTranferObject StartHosting(IGameInstance gameInstance, string sessionName, int listenPort, string hostAddress)
       {
          lock (mySync)
          {
@@ -77,12 +78,13 @@ namespace PleasantvilleGame.Networking
             }
          }
          string safeSessionName = string.IsNullOrWhiteSpace(sessionName) ? "Pleasantville Session" : sessionName.Trim();
+         string safeHostAddress = NormalizeAdvertisedHostAddress(hostAddress);
          SessionDescriptorDataTranferObject session = new SessionDescriptorDataTranferObject
          {
             SessionId = Guid.NewGuid().ToString("N"),
             SessionName = safeSessionName,
             JoinCode = GenerateJoinCode(),
-            HostAddress = DiscoverAdvertisedHost(),
+            HostAddress = safeHostAddress,
             HostPort = listenPort,
             IsHost = true,
             IsConnected = true,
@@ -454,21 +456,78 @@ namespace PleasantvilleGame.Networking
             trimmed = "http://" + trimmed;
          }
 
-         return trimmed;
+         if (Uri.TryCreate(trimmed, UriKind.Absolute, out Uri? serverUri) == false)
+         {
+            return trimmed;
+         }
+
+         if (serverUri.IsDefaultPort)
+         {
+            UriBuilder builder = new UriBuilder(serverUri)
+            {
+               Port = DEFAULT_HOST_PORT
+            };
+            return builder.Uri.AbsoluteUri;
+         }
+
+         return serverUri.AbsoluteUri;
       }
       //----------------------------------------------------------------------------------------
-      private static string DiscoverAdvertisedHost()
+      public static List<string> GetAdvertisedHostAddresses()
       {
+         HashSet<string> discoveredHosts = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
          try
          {
-            IPAddress? candidate = Dns.GetHostAddresses(Dns.GetHostName())
-               .FirstOrDefault(address => address.AddressFamily == AddressFamily.InterNetwork && !IPAddress.IsLoopback(address));
-            return candidate?.ToString() ?? "127.0.0.1";
+            foreach (IPAddress address in Dns.GetHostAddresses(Dns.GetHostName()))
+            {
+               if (address.AddressFamily != AddressFamily.InterNetwork)
+               {
+                  continue;
+               }
+
+               if (IPAddress.IsLoopback(address))
+               {
+                  continue;
+               }
+
+               string hostAddress = address.ToString();
+               if (hostAddress.StartsWith("169.254.", StringComparison.Ordinal))
+               {
+                  continue;
+               }
+
+               discoveredHosts.Add(hostAddress);
+            }
          }
          catch
          {
-            return "127.0.0.1";
          }
+
+         if (0 == discoveredHosts.Count)
+         {
+            discoveredHosts.Add("127.0.0.1");
+         }
+
+         return discoveredHosts.OrderBy(address => address, StringComparer.Ordinal).ToList();
+      }
+      //----------------------------------------------------------------------------------------
+      public static string BuildServerAddress(string hostAddress, int port)
+      {
+         return "http://" + hostAddress.Trim() + ":" + port.ToString();
+      }
+      //----------------------------------------------------------------------------------------
+      private static string NormalizeAdvertisedHostAddress(string hostAddress)
+      {
+         string trimmedHostAddress = hostAddress.Trim();
+         foreach (string candidate in GetAdvertisedHostAddresses())
+         {
+            if (string.Equals(candidate, trimmedHostAddress, StringComparison.OrdinalIgnoreCase))
+            {
+               return candidate;
+            }
+         }
+
+         return GetAdvertisedHostAddresses()[0];
       }
       //----------------------------------------------------------------------------------------
       private static string GenerateJoinCode()

@@ -12,6 +12,8 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="Auto" />
@@ -22,13 +24,19 @@
         <TextBox Grid.Row="0" Grid.Column="1" Name="SessionNameTextBox" Margin="0,0,0,8" MinWidth="220" Text="Pleasantville Session" />
 
         <TextBlock Grid.Row="1" Grid.Column="0" Margin="0,0,12,8" VerticalAlignment="Center" Text="Port:" />
-        <TextBox Grid.Row="1" Grid.Column="1" Name="PortTextBox" Margin="0,0,0,8" Text="50051" />
+        <TextBox Grid.Row="1" Grid.Column="1" Name="PortTextBox" Margin="0,0,0,8" Text="50051" TextChanged="PortTextBox_TextChanged" />
 
-        <TextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,0,12" TextWrapping="Wrap">
-            The first scaffold hosts the Alien side on this computer and publishes a LAN join code for the Town player.
+        <TextBlock Grid.Row="2" Grid.Column="0" Margin="0,0,12,8" VerticalAlignment="Center" Text="Host IP:" />
+        <ComboBox Grid.Row="2" Grid.Column="1" Name="HostAddressComboBox" Margin="0,0,0,8" MinWidth="220" SelectionChanged="HostAddressComboBox_SelectionChanged" />
+
+        <TextBlock Grid.Row="3" Grid.Column="0" Margin="0,0,12,8" VerticalAlignment="Center" Text="Client Address:" />
+        <TextBox Grid.Row="3" Grid.Column="1" Name="ClientAddressTextBox" Margin="0,0,0,8" IsReadOnly="True" />
+
+        <TextBlock Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,0,12" TextWrapping="Wrap">
+            Share the Client Address, Session Id, and Join Code with the Town player so they can connect to this host over your LAN.
         </TextBlock>
 
-        <StackPanel Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right">
+        <StackPanel Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right">
             <Button Width="80" Margin="0,0,8,0" IsDefault="True" Click="Ok_Click">OK</Button>
             <Button Width="80" IsCancel="True">Cancel</Button>
         </StackPanel>

@@ -91,9 +91,7 @@ message VisibleCounter {
   int32 movement_used = 5;
   int32 influence = 6;
   int32 combat = 7;
-  bool is_controlled_by_local_player = 8;
-  bool is_controlled_by_remote_player = 9;
-  bool is_alien_controlled_visible = 10;
+  reserved 8, 9, 10;
   bool is_knockedout = 11;
   bool is_stunned = 12;
   bool is_surrendered = 13;
@@ -101,6 +99,32 @@ message VisibleCounter {
   bool is_wary = 15;
   bool is_killed = 16;
   bool is_implant_held = 17;
+  string top_image_name = 18;
+  string bottom_image_name = 19;
+  string overlay_image_name = 20;
+  double zoom = 21;
+  bool is_animated = 22;
+  double location_x = 23;
+  double location_y = 24;
+  int32 movement_original = 25;
+  bool is_moved = 26;
+  bool is_knockedout_this_turn = 27;
+  bool is_controlled_visible = 28;
+  bool is_alien_known_visible = 29;
+  bool is_alien_unknown_visible = 30;
+  bool is_implant_removal_attempt = 31;
+  bool is_interrogated = 32;
+  bool is_skeptical = 33;
+  bool is_stunned_this_turn = 34;
+  bool is_moving_this_turn = 35;
+  bool is_conversed_this_turn = 36;
+  bool is_influenced_this_turn = 37;
+  bool is_combat_this_turn = 38;
+  bool is_implant_removal_attempt_this_turn = 39;
+  bool is_observe_this_turn = 40;
+  bool is_observed_this_turn = 41;
+  bool is_taken_over_this_turn = 42;
+  bool is_skeptical_when_turning_wary_this_turn = 43;
 }
 
 message VisibleGameState {
@@ -110,10 +134,9 @@ message VisibleGameState {
   reserved 4, 5;
   string game_phase = 6;
   int32 game_turn = 7;
-  int32 day = 8;
-  int32 influence_total = 9;
-  int32 influence_townspeople = 10;
-  int32 influence_alien_unknown = 11;
-  int32 influence_alien_known = 12;
+  reserved 8, 9, 10, 11, 12;
   repeated VisibleCounter counters = 13;
+  string end_game_reason = 14;
+  int32 num_town_guesses_for_zebulon_location = 15;
+  bool is_alien_acked_random_movement = 16;
 }

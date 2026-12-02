@@ -61,11 +61,9 @@ namespace PleasantvilleGame.Networking
             EventDisplayed = dto.EventDisplayed,
             GamePhase = dto.GamePhase,
             GameTurn = dto.GameTurn,
-            Day = dto.Day,
-            InfluenceTotal = dto.InfluenceTotal,
-            InfluenceTownspeople = dto.InfluenceTownspeople,
-            InfluenceAlienUnknown = dto.InfluenceAlienUnknown,
-            InfluenceAlienKnown = dto.InfluenceAlienKnown
+            EndGameReason = dto.EndGameReason,
+            NumTownGuessesForZebulonLocation = dto.NumTownGuessesForZebulonLocation,
+            IsAlienAckedRandomMovement = dto.IsAlienAckedRandomMovement
          };
          //-------------------------------------
          foreach (VisibleCounterDataTranferObject counter in dto.Counters)
@@ -73,22 +71,45 @@ namespace PleasantvilleGame.Networking
             state.Counters.Add(new VisibleCounter
             {
                Name = counter.Name,
+               TopImageName = counter.TopImageName,
+               BottomImageName = counter.BottomImageName,
+               OverlayImageName = counter.OverlayImageName,
+               Zoom = counter.Zoom,
+               IsAnimated = counter.IsAnimated,
+               LocationX = counter.LocationX,
+               LocationY = counter.LocationY,
                TerritoryName = counter.TerritoryName,
                TerritorySubname = counter.TerritorySubname,
                Movement = counter.Movement,
+               MovementOriginal = counter.MovementOriginal,
                MovementUsed = counter.MovementUsed,
                Influence = counter.Influence,
                Combat = counter.Combat,
-               IsControlledByLocalPlayer = counter.IsControlledByLocalPlayer,
-               IsControlledByRemotePlayer = counter.IsControlledByRemotePlayer,
-               IsAlienControlledVisible = counter.IsAlienControlledVisible,
+               IsMoved = counter.IsMoved,
                IsKnockedout = counter.IsKnockedout,
+               IsKnockedoutThisTurn = counter.IsKnockedoutThisTurn,
+               IsControlledVisible = counter.IsControlledVisible,
+               IsAlienKnownVisible = counter.IsAlienKnownVisible,
+               IsAlienUnknownVisible = counter.IsAlienUnknownVisible,
                IsStunned = counter.IsStunned,
+               IsStunnedThisTurn = counter.IsStunnedThisTurn,
                IsSurrendered = counter.IsSurrendered,
                IsTiedUp = counter.IsTiedUp,
                IsWary = counter.IsWary,
                IsKilled = counter.IsKilled,
-               IsImplantHeld = counter.IsImplantHeld
+               IsImplantHeld = counter.IsImplantHeld,
+               IsImplantRemovalAttempt = counter.IsImplantRemovalAttempt,
+               IsInterrogated = counter.IsInterrogated,
+               IsSkeptical = counter.IsSkeptical,
+               IsMovingThisTurn = counter.IsMovingThisTurn,
+               IsConversedThisTurn = counter.IsConversedThisTurn,
+               IsInfluencedThisTurn = counter.IsInfluencedThisTurn,
+               IsCombatThisTurn = counter.IsCombatThisTurn,
+               IsImplantRemovalAttemptThisTurn = counter.IsImplantRemovalAttemptThisTurn,
+               IsObserveThisTurn = counter.IsObserveThisTurn,
+               IsObservedThisTurn = counter.IsObservedThisTurn,
+               IsTakenOverThisTurn = counter.IsTakenOverThisTurn,
+               IsSkepticalWhenTurningWaryThisTurn = counter.IsSkepticalWhenTurningWaryThisTurn
             });
          }
          return state;
@@ -103,11 +124,9 @@ namespace PleasantvilleGame.Networking
             EventDisplayed = proto.EventDisplayed,
             GamePhase = proto.GamePhase,
             GameTurn = proto.GameTurn,
-            Day = proto.Day,
-            InfluenceTotal = proto.InfluenceTotal,
-            InfluenceTownspeople = proto.InfluenceTownspeople,
-            InfluenceAlienUnknown = proto.InfluenceAlienUnknown,
-            InfluenceAlienKnown = proto.InfluenceAlienKnown
+            EndGameReason = proto.EndGameReason,
+            NumTownGuessesForZebulonLocation = proto.NumTownGuessesForZebulonLocation,
+            IsAlienAckedRandomMovement = proto.IsAlienAckedRandomMovement
          };
          //-------------------------------------
          foreach (VisibleCounter counter in proto.Counters)
@@ -115,22 +134,45 @@ namespace PleasantvilleGame.Networking
             dto.Counters.Add(new VisibleCounterDataTranferObject
             {
                Name = counter.Name,
+               TopImageName = counter.TopImageName,
+               BottomImageName = counter.BottomImageName,
+               OverlayImageName = counter.OverlayImageName,
+               Zoom = counter.Zoom,
+               IsAnimated = counter.IsAnimated,
+               LocationX = counter.LocationX,
+               LocationY = counter.LocationY,
                TerritoryName = counter.TerritoryName,
                TerritorySubname = counter.TerritorySubname,
                Movement = counter.Movement,
+               MovementOriginal = counter.MovementOriginal,
                MovementUsed = counter.MovementUsed,
                Influence = counter.Influence,
                Combat = counter.Combat,
-               IsControlledByLocalPlayer = counter.IsControlledByLocalPlayer,
-               IsControlledByRemotePlayer = counter.IsControlledByRemotePlayer,
-               IsAlienControlledVisible = counter.IsAlienControlledVisible,
+               IsMoved = counter.IsMoved,
                IsKnockedout = counter.IsKnockedout,
+               IsKnockedoutThisTurn = counter.IsKnockedoutThisTurn,
+               IsControlledVisible = counter.IsControlledVisible,
+               IsAlienKnownVisible = counter.IsAlienKnownVisible,
+               IsAlienUnknownVisible = counter.IsAlienUnknownVisible,
                IsStunned = counter.IsStunned,
+               IsStunnedThisTurn = counter.IsStunnedThisTurn,
                IsSurrendered = counter.IsSurrendered,
                IsTiedUp = counter.IsTiedUp,
                IsWary = counter.IsWary,
                IsKilled = counter.IsKilled,
-               IsImplantHeld = counter.IsImplantHeld
+               IsImplantHeld = counter.IsImplantHeld,
+               IsImplantRemovalAttempt = counter.IsImplantRemovalAttempt,
+               IsInterrogated = counter.IsInterrogated,
+               IsSkeptical = counter.IsSkeptical,
+               IsMovingThisTurn = counter.IsMovingThisTurn,
+               IsConversedThisTurn = counter.IsConversedThisTurn,
+               IsInfluencedThisTurn = counter.IsInfluencedThisTurn,
+               IsCombatThisTurn = counter.IsCombatThisTurn,
+               IsImplantRemovalAttemptThisTurn = counter.IsImplantRemovalAttemptThisTurn,
+               IsObserveThisTurn = counter.IsObserveThisTurn,
+               IsObservedThisTurn = counter.IsObservedThisTurn,
+               IsTakenOverThisTurn = counter.IsTakenOverThisTurn,
+               IsSkepticalWhenTurningWaryThisTurn = counter.IsSkepticalWhenTurningWaryThisTurn
             });
          }
          return dto;
