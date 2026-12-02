@@ -3894,7 +3894,10 @@
       <Observations count="1">
          <observation key="House_A" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="2">
+		   <guard value="Grass_14" />
+		   <guard value="Road_43" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="House">
       <CanvasName value="Main" />
@@ -3914,7 +3917,10 @@
       <Observations count="1">
          <observation key="House_1" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="2">
+		   <guard value="Grass_20" />
+		   <guard value="Road_17" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="House">
       <CanvasName value="Main" />
@@ -3935,7 +3941,10 @@
       <Observations count="1">
          <observation key="House_K" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="2">
+		   <guard value="Grass_40" />
+		   <guard value="Road_48" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="House">
       <CanvasName value="Main" />
@@ -3954,7 +3963,10 @@
       <Observations count="1">
          <observation key="House_2" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="2">
+		   <guard value="Grass_25" />
+		   <guard value="Road_53" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="House">
       <CanvasName value="Main" />
@@ -3973,7 +3985,10 @@
       <Observations count="1">
          <observation key="House_3" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="2">
+		   <guard value="Grass_38" />
+		   <guard value="Road_27" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="House">
       <CanvasName value="Main" />
@@ -3992,7 +4007,10 @@
       <Observations count="1">
          <observation key="House_6" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="2">
+		   <guard value="Grass_58" />
+		   <guard value="Road_34" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="House">
       <CanvasName value="Main" />
@@ -4011,7 +4029,10 @@
       <Observations count="1">
          <observation key="House_5" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="2">
+		   <guard value="Grass_43" />
+		   <guard value="Road_63" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="House">
       <CanvasName value="Main" />
@@ -4030,7 +4051,10 @@
       <Observations count="1">
          <observation key="House_7" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="2">
+		   <guard value="Grass_53" />
+		   <guard value="Road_61" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="House">
       <CanvasName value="Main" />
@@ -4049,7 +4073,10 @@
       <Observations count="1">
          <observation key="House_4" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="2">
+		   <guard value="Grass_50" />
+		   <guard value="Road_50" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="House">
       <CanvasName value="Main" />
@@ -4068,7 +4095,10 @@
       <Observations count="1">
          <observation key="House_8" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="2">
+		   <guard value="Grass_94" />
+		   <guard value="Grass_75" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="Tavern">
       <CanvasName value="Main" />
@@ -4090,7 +4120,10 @@
          <observation key="Tavern_2" value="0.5000" />
          <observation key="Tavern_0" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="2">
+		   <guard value="Grass_4" />
+		   <guard value="Tavern_2" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="Tavern">
       <CanvasName value="Main" />
@@ -4111,7 +4144,10 @@
          <observation key="Tavern_2" value="0.5000" />
          <observation key="Tavern_1" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="2">
+		   <guard value="Tavern_0" />
+		   <guard value="Tavern_2" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="Tavern">
       <CanvasName value="Main" />
@@ -4133,7 +4169,10 @@
          <observation key="Tavern_1" value="0.5000" />
          <observation key="Tavern_2" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="2">
+		   <guard value="Tavern_0" />
+		   <guard value="Road_20" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="VetOffice">
       <CanvasName value="Main" />
@@ -4153,7 +4192,10 @@
          <observation key="VetOffice_1" value="0.5000" />
          <observation key="VetOffice_0" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="2">
+		   <guard value="VetOffice_1" />
+		   <guard value="Grass_6" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="VetOffice">
       <CanvasName value="Main" />
@@ -4173,7 +4215,10 @@
          <observation key="VetOffice_0" value="0.5000" />
          <observation key="VetOffice_1" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="2">
+		   <guard value="VetOffice_0" />
+		   <guard value="Road_22" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="GasPumps">
       <CanvasName value="Main" />
@@ -4193,7 +4238,10 @@
       <Observations count="1">
          <observation key="GasPumps_0" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="2">
+		   <guard value="Grass_8" />
+		   <guard value="Road_1" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="GeneralStore">
       <CanvasName value="Main" />
@@ -4217,7 +4265,11 @@
          <observation key="GeneralStore_2" value="0.5000" />
          <observation key="GeneralStore_0" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="3">
+		   <guard value="Grass_8" />
+		   <guard value="GeneralStore_2" />
+		   <guard value="GeneralStore_3" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="GeneralStore">
       <CanvasName value="Main" />
@@ -4239,7 +4291,10 @@
          <observation key="GeneralStore_3" value="0.5000" />
          <observation key="GeneralStore_1" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="2">
+		   <guard value="GeneralStore_0" />
+		   <guard value="GeneralStore_3" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="GeneralStore">
       <CanvasName value="Main" />
@@ -4262,7 +4317,11 @@
          <observation key="GeneralStore_3" value="0.5000" />
          <observation key="GeneralStore_2" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="3">
+		   <guard value="Road_23" />
+		   <guard value="GeneralStore_0" />
+		   <guard value="GeneralStore_3" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="GeneralStore">
       <CanvasName value="Main" />
@@ -4286,7 +4345,12 @@
          <observation key="GeneralStore_1" value="0.5000" />
          <observation key="GeneralStore_3" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="4">
+		   <guard value="Road_24" />
+		   <guard value="GeneralStore_0" />
+		   <guard value="GeneralStore_1" />
+		   <guard value="GeneralStore_2" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="Supermarket">
       <CanvasName value="Main" />
@@ -4309,7 +4373,10 @@
          <observation key="Supermarket_3" value="0.5000" />
          <observation key="Supermarket_0" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="2">
+		   <guard value="Supermarket_1" />
+		   <guard value="Supermarket_3" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="Supermarket">
       <CanvasName value="Main" />
@@ -4334,7 +4401,12 @@
          <observation key="Supermarket_2" value="0.5000" />
          <observation key="Supermarket_1" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="4">
+		   <guard value="Supermarket_0" />
+		   <guard value="Supermarket_2" />
+		   <guard value="Supermarket_3" />
+		   <guard value="Supermarket_4" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="Supermarket">
       <CanvasName value="Main" />
@@ -4358,7 +4430,11 @@
          <observation key="Supermarket_4" value="0.5000" />
          <observation key="Supermarket_2" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="3">
+		   <guard value="Grass_18" />
+		   <guard value="Supermarket_4" />
+		   <guard value="Supermarket_1" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="Supermarket">
       <CanvasName value="Main" />
@@ -4384,7 +4460,12 @@
          <observation key="Supermarket_4" value="0.5000" />
          <observation key="Supermarket_3" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="4">
+		   <guard value="Road_25" />
+		   <guard value="Supermarket_0" />
+		   <guard value="Supermarket_4" />
+		   <guard value="Supermarket_1" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="Supermarket">
       <CanvasName value="Main" />
@@ -4409,7 +4490,12 @@
          <observation key="Supermarket_2" value="0.5000" />
          <observation key="Supermarket_4" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="4">
+		   <guard value="Road_26" />
+		   <guard value="Supermarket_2" />
+		   <guard value="Supermarket_1" />
+		   <guard value="Supermarket_3" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="School">
       <CanvasName value="Main" />
@@ -4431,7 +4517,10 @@
          <observation key="School_2" value="0.5000" />
          <observation key="School_0" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="2">
+		   <guard value="School_1" />
+		   <guard value="School_2" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="School">
       <CanvasName value="Main" />
@@ -4456,7 +4545,12 @@
          <observation key="School_3" value="0.5000" />
          <observation key="School_1" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="4">
+		   <guard value="Road_18" />
+		   <guard value="School_0" />
+		   <guard value="School_2" />
+		   <guard value="School_3" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="School">
       <CanvasName value="Main" />
@@ -4482,7 +4576,12 @@
          <observation key="School_3" value="0.5000" />
          <observation key="School_2" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="4">
+		   <guard value="Grass_30" />
+		   <guard value="School_0" />
+		   <guard value="School_1" />
+		   <guard value="School_3" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="School">
       <CanvasName value="Main" />
@@ -4505,7 +4604,12 @@
          <observation key="School_1" value="0.5000" />
          <observation key="School_3" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="4">
+		   <guard value="Road_45" />
+		   <guard value="School_0" />
+		   <guard value="School_1" />
+		   <guard value="School_2" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="Bank">
       <CanvasName value="Main" />
@@ -4529,7 +4633,11 @@
          <observation key="Bank_1" value="0.5000" />
          <observation key="Bank_0" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="3">
+		   <guard value="Road_23" />
+		   <guard value="Bank_1" />
+		   <guard value="Bank_2" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="Bank">
       <CanvasName value="Main" />
@@ -4553,7 +4661,12 @@
          <observation key="Bank_3" value="0.5000" />
          <observation key="Bank_1" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="4">
+		   <guard value="Road_56" />
+		   <guard value="Bank_0" />
+		   <guard value="Bank_2" />
+		   <guard value="Bank_3" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="Bank">
       <CanvasName value="Main" />
@@ -4576,7 +4689,10 @@
          <observation key="Bank_3" value="0.5000" />
          <observation key="Bank_2" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="2">
+		   <guard value="Bank_0" />
+		   <guard value="Bank_1" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="Bank">
       <CanvasName value="Main" />
@@ -4598,7 +4714,10 @@
          <observation key="Bank_0" value="0.3333" />
          <observation key="Bank_3" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="2">
+		   <guard value="Bank_1" />
+		   <guard value="Bank_2" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="DocOffice">
       <CanvasName value="Main" />
@@ -4619,7 +4738,10 @@
          <observation key="DocOffice_1" value="0.5000" />
          <observation key="DocOffice_0" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="2">
+		   <guard value="Road_25" />
+		   <guard value="DocOffice_1" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="DocOffice">
       <CanvasName value="Main" />
@@ -4639,7 +4761,10 @@
          <observation key="DocOffice_0" value="0.5000" />
          <observation key="DocOffice_1" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="2">
+		   <guard value="DocOffice_0" />
+		   <guard value="Grass_35" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="VFW">
       <CanvasName value="Main" />
@@ -4658,7 +4783,10 @@
       <Observations count="1">
          <observation key="VFW_0" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="2">
+		   <guard value="Road_47" />
+		   <guard value="Road_58" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="SheriffFireDept">
       <CanvasName value="Main" />
@@ -4681,7 +4809,11 @@
          <observation key="SheriffFireDept_1" value="0.5000" />
          <observation key="SheriffFireDept_0" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="3">
+		   <guard value="Road_49" />
+		   <guard value="SheriffFireDept_1" />
+		   <guard value="SheriffFireDept_2" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="SheriffFireDept">
       <CanvasName value="Main" />
@@ -4705,7 +4837,11 @@
          <observation key="SheriffFireDept_3" value="0.5000" />
          <observation key="SheriffFireDept_1" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="3">
+		   <guard value="Road_59" />
+		   <guard value="SheriffFireDept_0" />
+		   <guard value="SheriffFireDept_2" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="SheriffFireDept">
       <CanvasName value="Main" />
@@ -4730,7 +4866,11 @@
          <observation key="SheriffFireDept_3" value="0.5000" />
          <observation key="SheriffFireDept_2" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="3">
+		   <guard value="Road_51" />
+		   <guard value="SheriffFireDept_0" />
+		   <guard value="SheriffFireDept_1" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="SheriffFireDept">
       <CanvasName value="Main" />
@@ -4754,7 +4894,10 @@
          <observation key="SheriffFireDept_0" value="0.3333" />
          <observation key="SheriffFireDept_3" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="2">
+		   <guard value="SheriffFireDept_1" />
+		   <guard value="SheriffFireDept_2" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="ClothingStore">
       <CanvasName value="Main" />
@@ -4774,7 +4917,10 @@
          <observation key="ClothingStore_1" value="0.5000" />
          <observation key="ClothingStore_0" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="2">
+		   <guard value="Grass_41" />
+		   <guard value="ClothingStore_1" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="ClothingStore">
       <CanvasName value="Main" />
@@ -4794,7 +4940,10 @@
          <observation key="ClothingStore_0" value="0.5000" />
          <observation key="ClothingStore_1" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="2">
+		   <guard value="Road_57" />
+		   <guard value="ClothingStore_0" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="HotelAndRestaurant">
       <CanvasName value="Main" />
@@ -4819,7 +4968,12 @@
          <observation key="HotelAndRestaurant_3" value="0.3333" />
          <observation key="HotelAndRestaurant_0" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="4">
+		   <guard value="Road_62" />
+		   <guard value="Road_63" />
+		   <guard value="HotelAndRestaurant_1" />
+		   <guard value="HotelAndRestaurant_2" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="HotelAndRestaurant">
       <CanvasName value="Main" />
@@ -4844,7 +4998,10 @@
          <observation key="HotelAndRestaurant_3" value="0.5000" />
          <observation key="HotelAndRestaurant_1" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="2">
+		   <guard value="HotelAndRestaurant_0" />
+		   <guard value="HotelAndRestaurant_4" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="HotelAndRestaurant">
       <CanvasName value="Main" />
@@ -4868,7 +5025,10 @@
          <observation key="HotelAndRestaurant_4" value="0.5000" />
          <observation key="HotelAndRestaurant_2" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="2">
+		   <guard value="HotelAndRestaurant_0" />
+		   <guard value="HotelAndRestaurant_4" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="HotelAndRestaurant">
       <CanvasName value="Main" />
@@ -4891,7 +5051,11 @@
          <observation key="HotelAndRestaurant_4" value="0.5000" />
          <observation key="HotelAndRestaurant_3" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="3">
+		   <guard value="HotelAndRestaurant_1" />
+		   <guard value="HotelAndRestaurant_2" />
+		   <guard value="HotelAndRestaurant_4" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="HotelAndRestaurant">
       <CanvasName value="Main" />
@@ -4916,7 +5080,12 @@
          <observation key="HotelAndRestaurant_3" value="0.5000" />
          <observation key="HotelAndRestaurant_4" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="4">
+		   <guard value="HotelAndRestaurant_1" />
+		   <guard value="HotelAndRestaurant_2" />
+		   <guard value="HotelAndRestaurant_3" />
+		   <guard value="Grass_77" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="Church">
       <CanvasName value="Main" />
@@ -4940,7 +5109,10 @@
          <observation key="Church_2" value="0.5000" />
          <observation key="Church_0" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="2">
+		   <guard value="Church_1" />
+		   <guard value="Church_2" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="Church">
       <CanvasName value="Main" />
@@ -4965,7 +5137,10 @@
          <observation key="Church_4" value="0.5000" />
          <observation key="Church_1" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="2">
+		   <guard value="Road_64" />
+		   <guard value="Church_2" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="Church">
       <CanvasName value="Main" />
@@ -4989,7 +5164,11 @@
          <observation key="Church_3" value="0.5000" />
          <observation key="Church_2" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="3">
+		   <guard value="Graveyard_0" />
+		   <guard value="Church_0" />
+		   <guard value="Church_3" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="Church">
       <CanvasName value="Main" />
@@ -5014,7 +5193,11 @@
          <observation key="Church_4" value="0.5000" />
          <observation key="Church_3" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="3">
+		   <guard value="Church_0" />
+		   <guard value="Church_1" />
+		   <guard value="Church_2" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="Church">
       <CanvasName value="Main" />
@@ -5037,7 +5220,10 @@
          <observation key="Church_3" value="0.5000" />
          <observation key="Church_4" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="2">
+		   <guard value="Church_1" />
+		   <guard value="Church_3" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="Graveyard">
       <CanvasName value="Main" />
@@ -5061,7 +5247,14 @@
       <Observations count="1">
          <observation key="Graveyard_0" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="6">
+		   <guard value="Grass_79" />
+		   <guard value="Grass_80" />
+		   <guard value="Grass_81" />
+		   <guard value="Grass_73" />
+		   <guard value="Church_2" />
+		   <guard value="Road_38" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="MachineShop">
       <CanvasName value="Main" />
@@ -5084,7 +5277,11 @@
          <observation key="MachineShop_2" value="0.3333" />
          <observation key="MachineShop_0" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="3">
+		   <guard value="Grass_64" />
+		   <guard value="Grass_60" />
+		   <guard value="MachineShop_1" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="MachineShop">
       <CanvasName value="Main" />
@@ -5108,7 +5305,10 @@
          <observation key="MachineShop_3" value="0.5000" />
          <observation key="MachineShop_1" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="2">
+		   <guard value="MachineShop_0" />
+		   <guard value="MachineShop_3" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="MachineShop">
       <CanvasName value="Main" />
@@ -5130,7 +5330,10 @@
          <observation key="MachineShop_3" value="0.5000" />
          <observation key="MachineShop_2" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="2">
+		   <guard value="MachineShop_1" />
+		   <guard value="MachineShop_3" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="MachineShop">
       <CanvasName value="Main" />
@@ -5153,7 +5356,10 @@
          <observation key="MachineShop_0" value="0.3333" />
          <observation key="MachineShop_3" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="2">
+		   <guard value="MachineShop_1" />
+		   <guard value="Grass_70" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="TownHall">
       <CanvasName value="Main" />
@@ -5175,7 +5381,11 @@
          <observation key="TownHall_2" value="0.5000" />
          <observation key="TownHall_0" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="3">
+		   <guard value="Road_61" />
+		   <guard value="TownHall_1" />
+		   <guard value="TownHall_2" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="TownHall">
       <CanvasName value="Main" />
@@ -5197,7 +5407,11 @@
          <observation key="TownHall_2" value="0.5000" />
          <observation key="TownHall_1" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="3">
+		   <guard value="Grass_66" />
+		   <guard value="TownHall_0" />
+		   <guard value="TownHall_2" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="TownHall">
       <CanvasName value="Main" />
@@ -5219,7 +5433,11 @@
          <observation key="TownHall_1" value="0.5000" />
          <observation key="TownHall_2" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="3">
+		   <guard value="Road_61" />
+		   <guard value="TownHall_0" />
+		   <guard value="TownHall_1" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="BarAndGrill">
       <CanvasName value="Main" />
@@ -5239,7 +5457,10 @@
          <observation key="BarAndGrill_1" value="0.5000" />
          <observation key="BarAndGrill_0" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="2">
+		   <guard value="BarAndGrill_1" />
+		   <guard value="Road_12" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="BarAndGrill">
       <CanvasName value="Main" />
@@ -5259,7 +5480,10 @@
          <observation key="BarAndGrill_0" value="0.5000" />
          <observation key="BarAndGrill_1" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="2">
+		   <guard value="Grass_93" />
+		   <guard value="BarAndGrill_0" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="StockPen">
       <CanvasName value="Main" />
@@ -5287,7 +5511,17 @@
       <Observations count="1">
          <observation key="StockPen_0" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="9">
+		   <guard value="Grass_85" />
+		   <guard value="Grass_86" />
+		   <guard value="Grass_87" />
+		   <guard value="Grass_97" />
+		   <guard value="RR_14" />
+		   <guard value="RR_13" />
+		   <guard value="RR_12" />
+		   <guard value="Grass_96" />
+		   <guard value="Grass_75" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="TrainStation">
       <CanvasName value="Main" />
@@ -5308,7 +5542,11 @@
          <observation key="TrainStation_1" value="0.5000" />
          <observation key="TrainStation_0" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="3">
+		   <guard value="Grass_111" />
+		   <guard value="TrainStation_1" />
+		   <guard value="RR_18" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="TrainStation">
       <CanvasName value="Main" />
@@ -5328,7 +5566,10 @@
          <observation key="TrainStation_0" value="0.5000" />
          <observation key="TrainStation_1" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="2">
+		   <guard value="Grass_107" />
+		   <guard value="TrainStation_0" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="LawyersOffice">
       <CanvasName value="Main" />
@@ -5346,7 +5587,9 @@
       <Observations count="1">
          <observation key="LawyersOffice_0" value="0.6667" />
       </Observations>
-      <ZebulonGuards count="0"/>
+	   <ZebulonGuards count="1">
+		   <guard value="Road_32" />
+	   </ZebulonGuards>
    </Territory>
    <Territory value="RR">
       <CanvasName value="Main" />

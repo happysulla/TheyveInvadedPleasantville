@@ -105,7 +105,7 @@ namespace PleasantvilleGame
          foreach (IMetricAlienMove mam in moves)
             Logger.Log(LogEnum.LE_SHOW_ALIEN_MOVE_METRIC, "Add_MoveAwayFromControlledMoves(): " + mam.ToString());
          IMetricAlienMoves? bestMoves = null;
-         if (MAX_CANDIDATE_MOVES < moves.Count)
+         if (MAX_CANDIDATE_MOVES <= moves.Count)
          {
             IMetricAlienMoves currentMoves = new MetricAlienMoves();
             List<IMetricAlienMoves> combinations = new List<IMetricAlienMoves>();
@@ -260,7 +260,7 @@ namespace PleasantvilleGame
             IMapItems closeMapItems = Territory.GetMapItemsOfInterest(stacks, Territories.theTerritories, controlled); // MapItems this mapitem can move to
             foreach (IMapItem mi in closeMapItems)
             {
-               if( (false == totalMapItems.Contains(mi)) && ("Zebulon" == mi.Name) )
+               if( (false == totalMapItems.Contains(mi)) && ("Zebulon" != mi.Name) )
                   totalMapItems.Add(mi);
             }
             if (MAX_CANDIDATE_MOVES < (totalMapItems.Count + candidateMoves.Count) ) // too many mapitems to move away - alien only gets to move 5 people
@@ -332,17 +332,17 @@ namespace PleasantvilleGame
       public bool AddAlienControlledMoves(IStacks stacks, IMapPoint mpZebulon, ref IMetricAlienMoves candidateMoves)
       {
          IMapItems aliens = new MapItems();
-         IMapItems uncontrolledPeoples = new MapItems();
+         IMapItems townPeoples= new MapItems();
          foreach (IStack stack in stacks)
          {
             foreach (IMapItem mi in stack.MapItems)
             {
                if ((true == mi.IsMovingThisTurn) || (true == mi.IsKnockedout) || (true == mi.IsTiedUp) || (true == mi.IsKilled) || ("Zebulon" == mi.Name) || (true == mi.IsStunned) || (true == mi.IsWary))
                   continue;
+               else if (true == mi.IsControlled)
+                  townPeoples.Add(mi);
                else if (true == mi.IsAlien())
                   aliens.Add(mi);
-               else if (false == mi.IsControlled)
-                  uncontrolledPeoples.Add(mi);
             }
          }
          aliens = aliens.Shuffle();
@@ -372,7 +372,7 @@ namespace PleasantvilleGame
                //------------------------------------------
                IMetricAlienMove mamCandidateMove = new MetricAlienMove(candidate, closeMapItem.TerritoryCurrent);
                IMetricAlienMove mamCloseItemMove = new MetricAlienMove(closeMapItem, candidate.TerritoryCurrent);
-               bool isCloseMapItemWithinRange = Territory.IsMapItemWithingRange(candidate, closeMapItem);
+               bool isCloseMapItemWithinRange = Territory.IsMapItemWithingRange(closeMapItem, candidate.TerritoryCurrent);
                //------------------------------------------
                if ((closeMapItemStackCount <= MAX_STACKING_COUNT) && (false == candidate.IsMovingThisTurn))
                   mamCandidateMove.SetTotalMetric(stacks, mpZebulon, mpCenterAlien, mpCenterControlled);
@@ -481,7 +481,7 @@ namespace PleasantvilleGame
                   //------------------------------------------
                   IMetricAlienMove mamCandidateMove = new MetricAlienMove(candidate, closeMapItem.TerritoryCurrent);
                   IMetricAlienMove mamCloseItemMove = new MetricAlienMove(closeMapItem, candidate.TerritoryCurrent);
-                  bool isCloseMapItemWithinRange = Territory.IsMapItemWithingRange(candidate, closeMapItem);
+                  bool isCloseMapItemWithinRange = Territory.IsMapItemWithingRange(closeMapItem, candidate.TerritoryCurrent);
                   //------------------------------------------
                   if ((closeMapItemStackCount <= MAX_STACKING_COUNT) && (false == candidate.IsMovingThisTurn))
                      mamCandidateMove.SetTotalMetric(stacks, mpZebulon, mpCenterAlien, mpCenterControlled);
@@ -572,16 +572,16 @@ namespace PleasantvilleGame
             Logger.Log(LogEnum.LE_ERROR, "Create_ZebulonGuardMoves(): zebulonStack=null");
             return false;
          }
-         ITerritories adjacentTerritories = new Territories();
-         foreach (String adjName in zebulon.TerritoryCurrent.Adjacents)
+         ITerritories protectedTerritories = new Territories();
+         foreach (String tName in zebulon.TerritoryCurrent.ZebulonGuards)
          {
-            ITerritory? t = Territories.theTerritories.Find(adjName);
+            ITerritory? t = Territories.theTerritories.Find(tName);
             if (null == t)
             {
-               Logger.Log(LogEnum.LE_ERROR, "Create_ZebulonGuardMoves(): t=null for adjName=" + adjName);
+               Logger.Log(LogEnum.LE_ERROR, "Create_ZebulonGuardMoves(): t=null for adjName=" + tName);
                return false;
             }
-            adjacentTerritories.Add(t);
+            protectedTerritories.Add(t);
          }
          //------------------------------------
          IMapPoint mpCenterControlled = Territory.GetCenterPointControlled(stacks);
@@ -639,7 +639,7 @@ namespace PleasantvilleGame
             else
             {
                //------------------------------------
-               if (true == adjacentTerritories.Contains(candidate.TerritoryCurrent)) // if in adjacent, deteermine if should move to another adjacent territory to better distribute combats
+               if (true == protectedTerritories.Contains(candidate.TerritoryCurrent)) // if in protected territory, determine if should move to another adjacent territory to better distribute combats
                {
                   IStack? currentStack = stacks.Find(candidate.TerritoryCurrent);
                   if (null == currentStack)
@@ -654,7 +654,7 @@ namespace PleasantvilleGame
                   Dictionary<ITerritory, int> stackCombatMappings = new Dictionary<ITerritory, int>();
                   int totalCombatInAllSurroundingTerritory = 0;
                   int mapItemCount = 0;
-                  foreach (ITerritory t in adjacentTerritories)
+                  foreach (ITerritory t in protectedTerritories)
                   {
                      IStack? s = stacks.Find(t);
                      if (null == s)
@@ -860,7 +860,7 @@ namespace PleasantvilleGame
                //------------------------------------------
                IMetricAlienMove mamCandidateMove = new MetricAlienMove(candidate, alienCloseMapItem.TerritoryCurrent);
                IMetricAlienMove mamCloseItemMove = new MetricAlienMove(alienCloseMapItem, candidate.TerritoryCurrent);
-               bool isCloseMapItemWithinRange = Territory.IsMapItemWithingRange(candidate, alienCloseMapItem);
+               bool isCloseMapItemWithinRange = Territory.IsMapItemWithingRange(alienCloseMapItem, candidate.TerritoryCurrent);
                //------------------------------------------
                if ((closeMapItemStackCount <= MAX_STACKING_COUNT) && (false == candidate.IsMovingThisTurn))
                   mamCandidateMove.SetTotalMetric(stacks, mpZebulon, mpCenterAlien, mpCenterControlled);

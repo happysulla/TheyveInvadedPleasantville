@@ -1912,20 +1912,22 @@ namespace PleasantvilleGame
                   break;
                ITerritory t = mim.BestPath.Territories.Last();
                IStack? stack = gi.Stacks.Find(t);
-               if( null != stack )
-               {
-                  int uncontrolledStackingCount = Territory.GetStackingCount(stack, mim.MapItem);
-                  if (2 < uncontrolledStackingCount) // cannot move to this territory because of stacking limits
-                     mim.BestPath.Territories.RemoveAt(mim.BestPath.Territories.Count - 1);
-               }
-               gi.MapItemMoves.Add(mim);
-               break;
+               if (null == stack)
+                  break;
+               int uncontrolledStackingCount = Territory.GetStackingCount(stack, mim.MapItem);
+               if (2 < uncontrolledStackingCount) // cannot move to this territory because of stacking limits
+                  mim.BestPath.Territories.RemoveAt(mim.BestPath.Territories.Count - 1);
+               else
+                  break;
             }
             if( count < 0 )
             {
                Logger.Log(LogEnum.LE_ERROR, "Create_RandomMoves(): count < 0 for ");
                return false;
             }
+            if (0 == mim.BestPath.Territories.Count) // do not move
+               continue;
+            gi.MapItemMoves.Add(mim);
          }
          return true;
       }

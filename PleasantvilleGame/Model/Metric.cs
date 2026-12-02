@@ -77,9 +77,9 @@ namespace PleasantvilleGame
                continue;
             else if ((true == mi.IsControlled) && (false == mi.IsStunned))
                townPeoples.Add(mi);
-            else if ( (true == mi.IsAlienUnknown) || (true == mi.IsAlienKnown) ) // dont count Zebulon
+            else if ( ((true == mi.IsAlienUnknown) || (true == mi.IsAlienKnown)) && ("Zebulon" != mi.Name) ) // dont count Zebulon
                aliens.Add(mi);
-            else if ((false == mi.IsWary) && ("Zebulon" != mi.Name))
+            else if (false == mi.IsWary) 
                uncontrolled.Add(mi);
          }
          switch (uncontrolled.Count)  
@@ -277,9 +277,89 @@ namespace PleasantvilleGame
          int normalizedDiff = Math.Min( 70, (int)(70 * diff / 300));
          MetricTownCenter = normalizedEnd + normalizedDiff;
       }
-      public void SetMetricGuard(IStack? stack, IStacks stacks)
+      public void SetMetricGuard(IStack? currentStack, IStack? targetStack, IStacks stacks)
       {
-         MetricGuard = 0;
+         // Determine aliens in the target stack
+         // Determine how many town controlled counters can move to target stack - metric goes up the higher the combat value
+         // If leaving stack of alien counters, metric goes down
+         // If known aliens, metric goes up (liked to group known aliens)
+         // if stunned in territory, metric goes up to 80
+         // if tied up alien in territory, metric goes up to 50
+         if( true == MovingMapItem.IsAlienKnown)
+            MetricGuard = 50;
+         else if( true == MovingMapItem.IsAlienUnknown)
+            MetricGuard = 35;
+         else
+            MetricGuard = Utilities.RandomGenerator.Next(15);
+         if (null != currentStack)
+         {
+            foreach (IMapItem mi in currentStack.MapItems)
+            {
+               if ((true == mi.IsKilled) || (true == mi.IsSurrendered) || (mi.Name == this.MovingMapItem.Name))
+                  continue;
+               else if ((true == mi.IsAlienUnknown) && ("Zebulon" != mi.Name)) // dont count Zebulon
+                  MetricGuard -= 10;
+               else if ((true == mi.IsAlienKnown) && ("Zebulon" != mi.Name)) // dont count Zebulon
+                  MetricGuard -= 20;
+               else if (true == mi.IsWary)
+                  MetricGuard -= 40;
+            }
+         }
+         int alienCombatInTargetStack = 0;
+         if (null != targetStack)
+         {
+            foreach (IMapItem mi in targetStack.MapItems)
+            {
+               if ((true == mi.IsKilled) || (true == mi.IsKnockedout) || (true == mi.IsSurrendered) )  // Unconscious, dead, or surrendered cannot partipate
+                  continue;
+               else if (true == mi.IsControlled)
+               {
+                  if (true == mi.IsStunned)
+                     MetricGuard += 50;
+                  else
+                     MetricGuard += 5;
+               }
+               else if ((true == mi.IsAlienUnknown) && ("Zebulon" != mi.Name)) // dont count Zebulon
+               {
+                  alienCombatInTargetStack += mi.Combat;
+                  MetricGuard += 8;
+               }
+               else if ((true == mi.IsAlienKnown) && ("Zebulon" != mi.Name)) // dont count Zebulon
+               {
+                  alienCombatInTargetStack += mi.Combat;
+                  MetricGuard += 16;
+               }
+               else if (true == mi.IsWary)
+                  MetricGuard += 20;
+            }
+         }
+         //-----------------------------
+         IMapItems withinRangeTownPeoples = new MapItems();
+         foreach(IStack stack in stacks)
+         {
+            foreach(IMapItem mi in stack.MapItems)
+            {
+               if ((true == mi.IsKilled) || (true == mi.IsKnockedout) || (true == mi.IsSurrendered) || (true == mi.IsStunned) || (false == mi.IsControlled) )  // Unconscious, dead, or surrendered cannot partipate
+                  continue;
+               if (true == Territory.IsMapItemWithingRange(mi, this.TargetTerritory))
+                  withinRangeTownPeoples.Add(mi);
+            }
+         }
+         withinRangeTownPeoples = withinRangeTownPeoples.SortOnCombat();
+         int maxCount = Math.Min(3, withinRangeTownPeoples.Count);
+         int townCombatInTargetStack = 0;
+         for (int i = 0; i < maxCount; ++i)
+         {
+            IMapItem? townPerson = withinRangeTownPeoples[i];
+            if ( null == townPerson)
+            {
+               Logger.Log(LogEnum.LE_ERROR, "SetMetricGuard(): townPerson=null ... should never happen");
+               continue;
+            }
+            townCombatInTargetStack += townPerson.Combat;
+         }
+         //-----------------------------
+         MetricGuard += (alienCombatInTargetStack - townCombatInTargetStack);
       }
       public void SetTotalMetric(IStacks stacks, IMapPoint centerZebulon, IMapPoint centerAlien, IMapPoint centerControlled)
       {
@@ -291,7 +371,7 @@ namespace PleasantvilleGame
          MetricZebulon = GetClosestDistanceMetric(centerZebulon, TargetTerritory);
          SetMetricAlienCenter(centerAlien, this.MovingMapItem.TerritoryStarting, TargetTerritory);
          SetMetricTownCenter(centerControlled, this.MovingMapItem.TerritoryStarting, TargetTerritory);
-         SetMetricGuard(targetStack, stacks);
+         SetMetricGuard(currentStack, targetStack, stacks);
          MetricTotal = MetricFixStacking + MetricDenyTown + MetricObs + MetricLeaving + MetricTakeover + MetricZebulon + MetricAlienCenter + MetricTownCenter + MetricGuard + MetricGuardZebulon;
       }
       public void UpdateTotalMetric(IStacks stacks)
@@ -308,6 +388,7 @@ namespace PleasantvilleGame
          SetTakeoverMetric(targetStack);
          if (null != targetStack)
             Logger.Log(LogEnum.LE_SHOW_MIM, "Update_TotalMetric(): mi=" + this.MovingMapItem.Name + " target=" + targetStack.ToString() + " " + prevObs.ToString() + "->" + this.MetricObs.ToString() + " " + prevTake.ToString() + "->" + this.MetricTakeover.ToString());
+         SetMetricGuard(currentStack, targetStack, stacks); 
          MetricTotal = MetricDenyTown + MetricObs + MetricLeaving + MetricTakeover + MetricZebulon + MetricAlienCenter + MetricTownCenter + MetricGuard;
       }
       public override String ToString()

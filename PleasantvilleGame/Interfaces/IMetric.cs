@@ -27,7 +27,7 @@ namespace PleasantvilleGame
       void SetTakeoverMetric(IStack? stack);
       void SetMetricAlienCenter(IMapPoint center, ITerritory starting, ITerritory ending);
       void SetMetricTownCenter(IMapPoint center, ITerritory starting, ITerritory ending);
-      void SetMetricGuard(IStack? stack, IStacks stacks, bool isPremove);
+      void SetMetricGuard(IStack? currentStack, IStack? targetStack, IStacks stacks);
       void SetTotalMetric(IStacks stacks, IMapPoint centerZebulon, IMapPoint centerAlien, IMapPoint centerControlled);
       void UpdateTotalMetric(IStacks stacks);
    }

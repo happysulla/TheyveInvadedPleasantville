@@ -485,7 +485,7 @@ namespace PleasantvilleGame
                   reader.Read();
                   if (false == reader.IsStartElement())
                   {
-                     Logger.Log(LogEnum.LE_ERROR, "ReadXml_Territories(): IsStartElement(guard)=false");
+                     Logger.Log(LogEnum.LE_ERROR, "ReadXml_Territories(): IsStartElement(guard)=false for tName=" + tName);
                      return false;
                   }
                   if (reader.Name != "guard")

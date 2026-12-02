@@ -313,8 +313,15 @@ namespace PleasantvilleGame
             //-------------------------
             IMapItemMoves mapItemMoves = new MapItemMoves();
             moves = moves.Sort();
-            foreach (IMetricAlienMove mam in moves)
+            int total = Math.Min(5, moves.Count);
+            for(int i=0; i<total;i++)
             {
+               IMetricAlienMove? mam = moves[i];
+               if( null == mam )
+               {
+                  Logger.Log(LogEnum.LE_ERROR, "PlayerUnitTest.Command():  mam=null");
+                  return false;
+               }
                mam.MovingMapItem.MovementUsed = 0;
                mam.MovingMapItem.TerritoryCurrent = mam.MovingMapItem.TerritoryStarting;
                IMapItemMove? mim = gi.CreateMapItemMove(mam.MovingMapItem, mam.TargetTerritory);
@@ -332,6 +339,7 @@ namespace PleasantvilleGame
          //=========================================================
          else if (CommandName == myCommandNames[5])
          {
+            Logger.Log(LogEnum.LE_SHOW_ALIEN_MOVE_METRIC, "PlayerUnitTest.Command(5):  =================================================================================================================");
             IMetricAlienMoves moves = new MetricAlienMoves();
             IStacks newStacks = gi.Stacks.Clone();
             PlayerAlienComputerMoveMgr moveMgr = new PlayerAlienComputerMoveMgr();
@@ -362,6 +370,71 @@ namespace PleasantvilleGame
          //=========================================================
          else if (CommandName == myCommandNames[6])
          {
+            if (false == Reset(gi))
+            {
+               Logger.Log(LogEnum.LE_ERROR, "PlayerUnitTest.Command(): Reset() returned false");
+               return false;
+            }
+            IMapItem? mi0 = gi.Stacks.FindMapItem(TableMgr.HOTEL_OWNER);
+            if (null == mi0)
+            {
+               Logger.Log(LogEnum.LE_ERROR, "PlayerUnitTest.NextTest(): mi0=null ");
+               return false;
+            }
+            mi0.IsAlienKnown = true;
+            //-------------------------
+            IMapItem? mi1 = gi.Stacks.FindMapItem(TableMgr.MAITRE_D);
+            if (null == mi1)
+            {
+               Logger.Log(LogEnum.LE_ERROR, "PlayerUnitTest.NextTest(): mi1=null ");
+               return false;
+            }
+            mi1.IsAlienKnown = true;
+            if (false == TableMgr.MovePerson(gi, TableMgr.MAITRE_D, "HotelAndRestaurant_0"))
+            {
+               Logger.Log(LogEnum.LE_ERROR, "PlayerUnitTest.NextTest(): MovePerson() failed for mi=" + TableMgr.MAITRE_D);
+               return false;
+            }
+            //-------------------------
+            IMapItem? mi2 = gi.Stacks.FindMapItem(TableMgr.WAITRESS);
+            if (null == mi2)
+            {
+               Logger.Log(LogEnum.LE_ERROR, "PlayerUnitTest.NextTest(): mi2=null ");
+               return false;
+            }
+            mi2.IsAlienKnown = true;
+            if (false == TableMgr.MovePerson(gi, TableMgr.WAITRESS, "HotelAndRestaurant_0"))
+            {
+               Logger.Log(LogEnum.LE_ERROR, "PlayerUnitTest.NextTest(): MovePerson() failed for mi=" + TableMgr.WAITRESS);
+               return false;
+            }
+            //-------------------------
+            IMapItem? mi4 = gi.Stacks.FindMapItem(TableMgr.MAID);
+            if (null == mi4)
+            {
+               Logger.Log(LogEnum.LE_ERROR, "PlayerUnitTest.NextTest(): mi4=null ");
+               return false;
+            }
+            mi4.IsAlienKnown = true;
+            if (false == TableMgr.MovePerson(gi, TableMgr.MAID, "HotelAndRestaurant_0"))
+            {
+               Logger.Log(LogEnum.LE_ERROR, "PlayerUnitTest.NextTest(): MovePerson() failed for mi=" + TableMgr.MAID);
+               return false;
+            }
+            //-------------------------
+            IMapItem? mi5 = gi.Stacks.FindMapItem(TableMgr.BANK_PRESIDENT);
+            if (null == mi5)
+            {
+               Logger.Log(LogEnum.LE_ERROR, "PlayerUnitTest.NextTest(): mi5=null ");
+               return false;
+            }
+            mi5.IsAlienKnown = true;
+            if (false == TableMgr.MovePerson(gi, TableMgr.BANK_PRESIDENT, "HotelAndRestaurant_0"))
+            {
+               Logger.Log(LogEnum.LE_ERROR, "PlayerUnitTest.NextTest(): MovePerson() failed for mi=" + TableMgr.BANK_PRESIDENT);
+               return false;
+            }
+            Logger.Log(LogEnum.LE_SHOW_ALIEN_MOVE_METRIC, "PlayerUnitTest.Command(6):  =================================================================================================================");
             IMetricAlienMoves moves = new MetricAlienMoves();
             IStacks newStacks = gi.Stacks.Clone();
             PlayerAlienComputerMoveMgr moveMgr = new PlayerAlienComputerMoveMgr();
@@ -611,65 +684,6 @@ namespace PleasantvilleGame
          else if (HeaderName == myHeaderNames[4])
          {
             ++myIndexName;
-            IMapItem? mi0 = gi.Stacks.FindMapItem(TableMgr.HOTEL_OWNER);
-            if (null == mi0)
-            {
-               Logger.Log(LogEnum.LE_ERROR, "PlayerUnitTest.NextTest(): mi0=null ");
-               return false;
-            }
-            mi0.IsAlienKnown = true;
-            //-------------------------
-            IMapItem? mi1 = gi.Stacks.FindMapItem(TableMgr.MAITRE_D);
-            if (null == mi1)
-            {
-               Logger.Log(LogEnum.LE_ERROR, "PlayerUnitTest.NextTest(): mi1=null ");
-               return false;
-            }
-            mi1.IsAlienKnown = true;
-            if (false == TableMgr.MovePerson(gi, TableMgr.MAITRE_D, "HotelAndRestaurant_0"))
-            {
-               Logger.Log(LogEnum.LE_ERROR, "PlayerUnitTest.NextTest(): MovePerson() failed for mi=" + TableMgr.MAITRE_D);
-               return false;
-            }
-            //-------------------------
-            IMapItem? mi2 = gi.Stacks.FindMapItem(TableMgr.WAITRESS);
-            if (null == mi2)
-            {
-               Logger.Log(LogEnum.LE_ERROR, "PlayerUnitTest.NextTest(): mi2=null ");
-               return false;
-            }
-            mi2.IsAlienKnown = true;
-            if (false == TableMgr.MovePerson(gi, TableMgr.WAITRESS, "HotelAndRestaurant_0"))
-            {
-               Logger.Log(LogEnum.LE_ERROR, "PlayerUnitTest.NextTest(): MovePerson() failed for mi=" + TableMgr.WAITRESS);
-               return false;
-            }
-            //-------------------------
-            IMapItem? mi4 = gi.Stacks.FindMapItem(TableMgr.MAID);
-            if (null == mi4)
-            {
-               Logger.Log(LogEnum.LE_ERROR, "PlayerUnitTest.NextTest(): mi4=null ");
-               return false;
-            }
-            mi4.IsAlienKnown = true;
-            if (false == TableMgr.MovePerson(gi, TableMgr.MAID, "HotelAndRestaurant_0"))
-            {
-               Logger.Log(LogEnum.LE_ERROR, "PlayerUnitTest.NextTest(): MovePerson() failed for mi=" + TableMgr.MAID);
-               return false;
-            }
-            //-------------------------
-            IMapItem? mi5 = gi.Stacks.FindMapItem(TableMgr.BANK_PRESIDENT);
-            if (null == mi5)
-            {
-               Logger.Log(LogEnum.LE_ERROR, "PlayerUnitTest.NextTest(): mi5=null ");
-               return false;
-            }
-            mi5.IsAlienKnown = true;
-            if (false == TableMgr.MovePerson(gi, TableMgr.BANK_PRESIDENT, "HotelAndRestaurant_0"))
-            {
-               Logger.Log(LogEnum.LE_ERROR, "PlayerUnitTest.NextTest(): MovePerson() failed for mi=" + TableMgr.BANK_PRESIDENT);
-               return false;
-            }
          }
          else if (HeaderName == myHeaderNames[5])
          {

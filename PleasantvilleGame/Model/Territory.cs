@@ -418,10 +418,10 @@ namespace PleasantvilleGame
          Logger.Log(LogEnum.LE_SHOW_MIM_BEST_PATH, "Get_ShortestRandomPath(): moving from " + startT.ToString() + " to " + endT.ToString() + " using " + bestPath.ToString());
          return bestPath;
       }
-      public static bool IsMapItemWithingRange(IMapItem target, IMapItem moving)
+      public static bool IsMapItemWithingRange(IMapItem moving, ITerritory target)
       {
          ITerritories territories = GetTerritoriesWithinRange(moving.TerritoryCurrent, moving.Movement);
-         if (true == territories.Contains(target.TerritoryCurrent))
+         if (true == territories.Contains(target))
             return true;
          else
             return false;
@@ -580,9 +580,10 @@ namespace PleasantvilleGame
          if (null == stack)
             return 1;
          int count = 1;
+         bool isMovingMiUncontrolled = movingMi.IsUncontrolled();
          foreach (IMapItem mi in stack.MapItems)
          {
-            bool isUncontrolled = mi.IsUncontrolled();
+            bool isUncontrolledMiInStack = mi.IsUncontrolled();
             if (true == movingMi.IsControlled)
             {
                if ((true == mi.IsControlled) && (false == mi.IsTiedUp))
@@ -593,12 +594,12 @@ namespace PleasantvilleGame
                if ( ("Zebulon" != mi.Name) && (false == mi.IsTiedUp))
                   ++count;
             }
-            else if ( (true == movingMi.IsAlienUnknown) && ((true == isUncontrolled) ||(true == mi.IsAlienUnknown)) )
+            else if ( (true == movingMi.IsAlienUnknown) && ((true == isUncontrolledMiInStack) ||(true == mi.IsAlienUnknown)) )
             {
                if (("Zebulon" != mi.Name) && (false == mi.IsTiedUp))
                   ++count;
             }
-            else if ((true == movingMi.IsUncontrolled()) && ((true == isUncontrolled) || (true == mi.IsAlienUnknown)) )
+            else if ((true == isMovingMiUncontrolled) && ((true == isUncontrolledMiInStack) || (true == mi.IsAlienUnknown)) )
             {
                if (("Zebulon" != mi.Name) && (false == mi.IsTiedUp))
                   ++count;
