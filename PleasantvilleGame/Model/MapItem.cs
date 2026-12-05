@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -7,10 +8,10 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Xml;
-using System.Collections;
+using System.Xml.Linq;
+using Brushes = System.Windows.Media.Brushes;
 using Button = System.Windows.Controls.Button;
 using Image = System.Windows.Controls.Image;
-using Brushes = System.Windows.Media.Brushes;
 
 namespace PleasantvilleGame
 {
@@ -273,7 +274,7 @@ namespace PleasantvilleGame
       } 
       public bool IsUncontrolled()
       {
-         if ((true == this.IsControlled) || (true == this.IsAlienUnknown) || (true == this.IsAlienKnown))
+         if ((true == this.IsControlled) || (true == this.IsAlien()) )
             return false;
          return true;
       }
@@ -477,7 +478,18 @@ namespace PleasantvilleGame
       public int Count { get { return myList.Count; } }
       public void Reverse() { myList.Reverse(); }
       public void Clear() { myList.Clear(); }
-      public bool Contains(IMapItem mi) { return myList.Contains(mi); }
+      public bool Contains(IMapItem mi) 
+      {
+         int i = 0;
+         foreach (Object o in myList)
+         {
+            IMapItem mi1 = (IMapItem)o;
+            if (true == mi1.Name.Contains(mi.Name))
+               return true;
+            ++i;
+         }
+         return false;
+      }
       public IEnumerator GetEnumerator() { return myList.GetEnumerator(); }
       public int IndexOf(IMapItem mi) { return myList.IndexOf(mi); }
       public void Remove(IMapItem mi) { myList.Remove(mi); }

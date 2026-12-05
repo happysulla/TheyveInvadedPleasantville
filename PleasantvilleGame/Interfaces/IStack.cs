@@ -31,5 +31,6 @@ namespace PleasantvilleGame
       IStack? RemoveAt(int index);
       IStack? this[int index] { get; set; }
       IStacks Shuffle();
+      string Compare(IStacks stacks);
    }
 }

@@ -1,7 +1,9 @@
-﻿using PleasantvilleGame;
+﻿using Microsoft.Extensions.Primitives;
+using PleasantvilleGame;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics.Eventing.Reader;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -64,92 +66,183 @@ namespace PleasantvilleGame
          return normalized;       // 100=>distance is large and 0=>distance is small
       }
       //-----------------------------------------------------------
-      public void SetLeavingMetric(IStack? currentStack)
+      public void SetLeavingMetric(IStack? startingStack)
       {
-         if (null == currentStack)
+         if (null == startingStack)
+         {
+            Logger.Log(LogEnum.LE_SHOW_ALIEN_MOVE_METRIC, "\t\t\t\t\tlllllllllllllllllllllllllSet_LeavingMetric(): mi=" + this.MovingMapItem.Name + " in null(" + this.MovingMapItem.TerritoryStarting.ToString() + ")");
+            this.MetricLeaving = 100;
             return;
-         IMapItems aliens = new MapItems();
-         IMapItems townPeoples = new MapItems();
-         IMapItems uncontrolled = new MapItems();
-         foreach (IMapItem mi in currentStack.MapItems)
+         }
+         bool isAlienMoving = this.MovingMapItem.IsAlien();
+         int alienCount = 0;
+         int townCount = 0;
+         int stunCount = 0;
+         int uncontrolledCount = 0;
+         foreach (IMapItem mi in startingStack.MapItems)
          {
             if ((true == mi.IsKilled) || (true == mi.IsKnockedout) || (true == mi.IsSurrendered))  // Unconscious, dead, or surrendered cannot partipate
                continue;
-            else if ((true == mi.IsControlled) && (false == mi.IsStunned))
-               townPeoples.Add(mi);
-            else if ( ((true == mi.IsAlienUnknown) || (true == mi.IsAlienKnown)) && ("Zebulon" != mi.Name) ) // dont count Zebulon
-               aliens.Add(mi);
-            else if (false == mi.IsWary) 
-               uncontrolled.Add(mi);
+            else if ( (true == mi.IsAlien()) && ("Zebulon" != mi.Name)) // dont count Zebulon
+               alienCount++;
+            else if ( (true == mi.IsUncontrolled()) && (false == mi.IsWary) )
+               uncontrolledCount++;
+            else if (true == mi.IsControlled)
+            {
+               if (false == mi.IsStunned)
+                  townCount++;
+               else
+                  stunCount++;
+            }
          }
-         switch (uncontrolled.Count)  
+         //---------------------------------------
+         bool isMovingMapItemInStack = startingStack.MapItems.Contains(this.MovingMapItem);
+         if (false == isMovingMapItemInStack) // Premove - check what happens if this moves from this hex
+         {
+            if (true == MovingMapItem.IsAlien())
+               alienCount++;
+            else
+               uncontrolledCount++;
+         }
+         //---------------------------------------
+         switch (uncontrolledCount)  
          {
             case 0:
-               this.MetricLeaving = 100;
-               break;
-            case 1:
-               switch (aliens.Count)
+               switch (alienCount)
                {
                   case 0:
-                     this.MetricLeaving = 70;
+                     this.MetricLeaving = 4;  // should never happen
+                     break;
+                  case 1:
+                     this.MetricLeaving = 100; // single alien moving
                      break;
                   default:
-                     this.MetricLeaving = 0;
+                     this.MetricLeaving = 6;
+                     break;
+               }
+               break;
+            case 1:
+               switch (alienCount)
+               {
+                  case 0:
+                     this.MetricLeaving = 100; // single uncontrolled moving
+                     break;
+                  case 1:
+                     this.MetricLeaving = 3; // leaving place with single alien is bad
+                     break;
+                  default:
+                     this.MetricLeaving = 7;
                      break;
                }
                break;
             case 2:
-               switch (aliens.Count)
+               switch (alienCount)
                {
                   case 0:
-                     this.MetricLeaving = 20;
+                     this.MetricLeaving = 2; 
                      break;
                   case 1:
-                     this.MetricLeaving = 10;
+                     if( true == isAlienMoving)
+                        this.MetricLeaving = 1; // do not want alien moving out of space when two uncontrolled in space
+                     else
+                        this.MetricLeaving = 15; // if two uncontolled in same territory stack with alien, can move one out
                      break;
                   default:
-                     this.MetricLeaving = 0;
+                     this.MetricLeaving = 7;
                      break;
                }
                break;
             default:
-               switch (aliens.Count)
+               switch (alienCount)
                {
                   case 0:
-                     this.MetricLeaving = 50;
+                     this.MetricLeaving = 55; // uncontrolled groups like to separate
                      break;
                   case 1:
-                     this.MetricLeaving = 10;
+                     if (true == isAlienMoving)
+                        this.MetricLeaving = 0; // do not want alien moving out of space when uncontrolled in space
+                     else
+                        this.MetricLeaving = 16; // if two uncontolled in same territory stack with alien, can move one out
                      break;
                   default:
-                     this.MetricLeaving = 0;
+                     this.MetricLeaving = 8;
                      break;
                }
                break;
          }
-         if (0 < townPeoples.Count)
-            MetricTakeover = Math.Max(100, MetricTakeover+50);
+         if (0 < townCount)
+            MetricLeaving = Math.Max(125, MetricLeaving + 50);
+         if (0 < stunCount)
+            MetricLeaving = Math.Min(-25, MetricLeaving - 50);
+         Logger.Log(LogEnum.LE_SHOW_ALIEN_MOVE_METRIC, "\t\t\t\t\tlllllllllllllllllllllllllSet_LeavingMetric():Set_LeavingMetric(): mi=" + this.MovingMapItem.Name + " in " + startingStack.ToString() + " uc=" + uncontrolledCount.ToString() + " ac=" + alienCount.ToString() + " in?=" + isMovingMapItemInStack.ToString());
+
       }
-      public void SetObservationMetric(IStack? stack, IStacks stacks)
+      public void SetObservationMetric(IStack? targetStack, IStacks stacks, bool isPrint=false)
       {
          double pTotal = 1.0; // probability of observation = 1 - (1-p0)(1-p1)(1-p3).... where p is the probability of observation from that hex
+         //----------------------------
+         int observerCount = 0;
+         int alienCount = 0;
+         if (null != targetStack)
+         {
+            foreach(IMapItem mi in targetStack.MapItems)
+            {
+               if( (this.MovingMapItem.Name != mi.Name) && (false == mi.IsKnockedout) && (false == mi.IsKilled) && (false == mi.IsSurrendered) )
+               {
+                  if ( (true == mi.IsUncontrolled()) || (true==mi.IsControlled ) )
+                     observerCount++;
+                  if ((true == mi.IsAlien()) && ("Zebulon" != mi.Name) )
+                     alienCount++;
+               }
+            }
+         }
+         //----------------------------
+         if (true == MovingMapItem.IsUncontrolled()) // if I move uncontrolled into place with uncontrolled/aliens, one can observer
+            observerCount++;
+         else if (true == MovingMapItem.IsAlien()) // if I move alien into place with more than one uncontrolled, one can observer
+            alienCount++;
+         //----------------------------
+         switch (observerCount)
+         {
+            case 0:
+            case 1:
+               observerCount = 0;
+               break;
+            case 2:
+               switch (alienCount)
+               {
+                  case 0:
+                     observerCount = 0;
+                     break;
+                  default:
+                     observerCount = 1;
+                     break;
+               }
+               break;
+            default:
+               observerCount = 2;
+               break;
+         }
+         //----------------------------
          foreach (var kvp in TargetTerritory.Observations)
          {
             IStack? stack1 = stacks.Find(kvp.Key);
             if (null == stack1) // might not be a stack in this Territory
                continue;
-            //----------------------------
-            if ((null != stack) && (stack.Territory.ToString() == stack1.Territory.ToString()))
+            if ( (null != targetStack) && (targetStack.Territory.ToString() == stack1.Territory.ToString()))  // if this is the targetstack
             {
-               int stackCount1 = 0;
-               foreach (IMapItem mi in stack1.MapItems)
+               if( 0 < observerCount )
                {
-                  if ((this.MovingMapItem.Name == mi.Name) || (true == mi.IsAlien()) || (true == mi.IsKnockedout) || (true == mi.IsKilled)) // aliens do not observer and cannot observe onself
-                     continue;
-                  stackCount1++;
+                  pTotal *= 0.3333333 * observerCount; // for each observer above 1, there is 1-4 die roll to observe
+                  if (true == isPrint)
+                  {
+                     if (null == targetStack)
+                        Logger.Log(LogEnum.LE_SHOW_ALIEN_MOVE_METRIC, "\t\t\t\t\toooooooooooooooooooooooooSet_ObservationMetric(): MovingMapItem=" + this.MovingMapItem.ToString() + " observeCountr=" + observerCount.ToString() + " in null " + stacks.ToString() + " from " + stack1.ToString());
+
+                     else
+                        Logger.Log(LogEnum.LE_SHOW_ALIEN_MOVE_METRIC, "\t\t\t\t\toooooooooooooooooooooooooSet_ObservationMetric(): MovingMapItem=" + this.MovingMapItem.ToString() + " observeCountr=" + observerCount.ToString() + " in " + targetStack.ToString() + " from " + stack1.ToString());
+                  }
                }
-               if (2 == stackCount1) // This stack contains two controlled or uncontrolled counters that can observe
-                     pTotal *= 0.33334;
                continue;
             }
             foreach (IMapItem mi in stack1.MapItems)
@@ -157,31 +250,50 @@ namespace PleasantvilleGame
                if ((this.MovingMapItem.Name == mi.Name) || (true == mi.IsAlien()) || (true == mi.IsKnockedout) || (true == mi.IsKilled)) // aliens do not observer and cannot observe onself
                   continue;
                pTotal *= (1 - kvp.Value);
+               if (true == isPrint)
+               {
+                  if( null == targetStack)
+                     Logger.Log(LogEnum.LE_SHOW_ALIEN_MOVE_METRIC, "\t\t\t\t\toooooooooooooooooooooooooSet_ObservationMetric(): MovingMapItem=" + this.MovingMapItem.ToString() + " observer=" + mi.ToString() + " in null " + stacks.ToString() + " from " + stack1.ToString());
+                  else
+                     Logger.Log(LogEnum.LE_SHOW_ALIEN_MOVE_METRIC, "\t\t\t\t\toooooooooooooooooooooooooSet_ObservationMetric(): MovingMapItem=" + this.MovingMapItem.ToString() + " observer=" + mi.ToString() + " in " + targetStack.ToString() + " from " + stack1.ToString());
+               }
+
             }
          }
          MetricObs = (int)((100.0) * (pTotal));  // probability of not being observed
       }
-      public void SetTakeoverMetric(IStack? targetStack)
+      public void SetTakeoverMetric(IStack? targetStack, bool isPrint=false)
       {
          if (null == targetStack)
+         {
+            Logger.Log(LogEnum.LE_SHOW_ALIEN_MOVE_METRIC, "\t\t\t\t\tttttttttttttttttttttttttttSet_TakeoverMetric(): mi=" + this.MovingMapItem.Name + " in null(" + this.TargetTerritory.ToString() + ")");
+            this.MetricTakeover = -1; // moving to an empty stack
             return;
-         IMapItems aliens = new MapItems();
-         IMapItems townPeoples = new MapItems();
-         IMapItems uncontrolled = new MapItems();
+         }
+         //--------------------------------
+         int alienCount = 0;
+         int uncontrolledCount = 0;
+         int townCount = 0;
+         int stunCount = 0;
          foreach (IMapItem mi in targetStack.MapItems)
          {
             if ((true == mi.IsKilled) || (true == mi.IsKnockedout) || (true == mi.IsSurrendered))  // Unconscious, dead, or surrendered cannot partipate
                continue;
-            else if (true == mi.IsControlled && false == mi.IsStunned)
-               townPeoples.Add(mi);
             else if ((true == mi.IsAlienUnknown) || (true == mi.IsAlienKnown)) // dont count Zebulon
-               aliens.Add(mi);
-            else if ( (false == mi.IsWary) && ("Zebulon" != mi.Name) )
-               uncontrolled.Add(mi);
+               alienCount++;
+            else if ((true == mi.IsUncontrolled()) && (false == mi.IsWary))
+               uncontrolledCount++;
+            else if (true == mi.IsControlled)
+            {
+               if (true == mi.IsStunned)
+                  stunCount++;
+               else
+                  townCount++;
+            }
          }
-         int uncontrolledCount = uncontrolled.Count;
-         int alienCount = aliens.Count;
-         if (false == targetStack.MapItems.Contains(this.MovingMapItem)) // Premove - check what happens if this moves to this hex
+         //--------------------------------
+         bool isMovingMapItemInStack = targetStack.MapItems.Contains(this.MovingMapItem);
+         if (false == isMovingMapItemInStack) // Premove - check what happens if this moves to this hex
          {
             if (true == MovingMapItem.IsAlien())
                alienCount++;
@@ -194,10 +306,16 @@ namespace PleasantvilleGame
                switch (alienCount)
                {
                   case 0:
-                     this.MetricTakeover = 15; // when uncontrolled moves, it may help a little
+                     this.MetricTakeover = -2; // this should never happen
+                     break;
+                  case 1:
+                     this.MetricTakeover = 21; // one alien by iteself
+                     break;
+                  case 2:
+                     this.MetricTakeover = 22; // two aliens stacked together may confused town player - so there is some benifit
                      break;
                   default:
-                     this.MetricTakeover = 35; // when alien moves, that is generally good
+                     this.MetricTakeover = 23; // three aliens stacked together
                      break;
                }
                break;
@@ -205,13 +323,16 @@ namespace PleasantvilleGame
                switch (alienCount)
                {
                   case 0:
-                     this.MetricTakeover = 20;
+                     this.MetricTakeover = 1;
                      break;
                   case 1:
                      this.MetricTakeover = 100;
                      break;
+                  case 2:
+                     this.MetricTakeover = 40; 
+                     break;
                   default:
-                     this.MetricTakeover = 60;
+                     this.MetricTakeover = 41;
                      break;
                }
                break;
@@ -219,13 +340,16 @@ namespace PleasantvilleGame
                switch (alienCount)
                {
                   case 0:
-                     this.MetricTakeover = 55;
+                     this.MetricTakeover = 50;
                      break;
                   case 1:
-                     this.MetricTakeover = 25;
+                     this.MetricTakeover = 20;
+                     break;
+                  case 2:
+                     this.MetricTakeover = 19; 
                      break;
                   default:
-                     this.MetricTakeover = 85;
+                     this.MetricTakeover = 99;
                      break;
                }
                break;
@@ -233,19 +357,26 @@ namespace PleasantvilleGame
                switch (alienCount)
                {
                   case 0:
-                     this.MetricTakeover = 20;
+                     this.MetricTakeover = 0;
                      break;
                   case 1:
-                     this.MetricTakeover = 40;
+                     this.MetricTakeover = 18;
+                     break;
+                  case 2:
+                     this.MetricTakeover = 19;
                      break;
                   default:
-                     this.MetricTakeover = 90;
+                     this.MetricTakeover = 100;
                      break;
                }
                break;
          }
-         if (0 < townPeoples.Count)
+         if (0 < townCount)
             MetricTakeover -= 50;
+         if (0 < stunCount)
+            MetricTakeover += 50;
+         if (true == isPrint)
+            Logger.Log(LogEnum.LE_SHOW_ALIEN_MOVE_METRIC, "\t\t\t\t\tttttttttttttttttttttttttttSet_TakeoverMetric(): MovingMapItem=" + this.MovingMapItem.ToString() + " in " + targetStack.ToString() + " uc=" + uncontrolledCount.ToString() + " ac=" + alienCount.ToString() + " in?=" + isMovingMapItemInStack.ToString());
       }
       public void SetMetricAlienCenter(IMapPoint center, ITerritory starting, ITerritory ending)
       {
@@ -365,7 +496,7 @@ namespace PleasantvilleGame
             {
                if ((true == mi.IsKilled) || (true == mi.IsKnockedout) || (true == mi.IsSurrendered) || (true == mi.IsStunned) || (false == mi.IsControlled) )  // Unconscious, dead, or surrendered cannot partipate
                   continue;
-               if (true == Territory.IsMapItemWithingRange(mi, this.TargetTerritory))
+               if (true == Territory.IsMapItemWithinRange(mi, this.TargetTerritory))
                   withinRangeTownPeoples.Add(mi);
             }
          }
@@ -384,35 +515,36 @@ namespace PleasantvilleGame
          //-----------------------------
          MetricGuard += (alienCombatInTargetStack - townCombatInTargetStack);
       }
-      public void SetTotalMetric(IStacks stacks, IMapPoint centerZebulon, IMapPoint centerAlien, IMapPoint centerControlled)
+      public void SetTotalMetric(IStacks proposedStacks, IMapPoint centerZebulon, IMapPoint centerAlien, IMapPoint centerControlled)
       {
-         IStack? currentStack = stacks.Find(this.MovingMapItem.TerritoryStarting);
-         SetLeavingMetric(currentStack);
-         IStack? targetStack = stacks.Find(this.TargetTerritory);
-         SetObservationMetric(targetStack, stacks);
+         Logger.Log(LogEnum.LE_SHOW_ALIEN_MOVE_METRIC, "\t\t\t\t#############################################SetTotalMetric(): " + this.MovingMapItem.ToString() + " in " + this.MovingMapItem.TerritoryStarting.ToString() );
+         IStack? startingStack = proposedStacks.Find(this.MovingMapItem.TerritoryStarting);
+         SetLeavingMetric(startingStack);
+         IStack? targetStack = proposedStacks.Find(this.TargetTerritory);
+         SetObservationMetric(targetStack, proposedStacks);
          SetTakeoverMetric(targetStack);
          MetricZebulon = GetClosestDistanceMetric(centerZebulon, TargetTerritory);
          SetMetricAlienCenter(centerAlien, this.MovingMapItem.TerritoryStarting, TargetTerritory);
          SetMetricTownCenter(centerControlled, this.MovingMapItem.TerritoryStarting, TargetTerritory);
-         SetMetricGuard(currentStack, targetStack, stacks);
+         SetMetricGuard(startingStack, targetStack, proposedStacks);
          MetricTotal = MetricFixStacking + MetricDenyTown + MetricObs + MetricLeaving + MetricTakeover + MetricZebulon + MetricAlienCenter + MetricTownCenter + MetricGuard + MetricGuardZebulon;
       }
-      public void UpdateTotalMetric(IStacks stacks)
+      public void UpdateTotalMetric(IStacks proposedStacks)
       {
-         int prevLeaving = this.MetricLeaving;
-         IStack? currentStack = stacks.Find(this.MovingMapItem.TerritoryStarting);
-         SetLeavingMetric(currentStack);
-         if (null != currentStack)
-            Logger.Log(LogEnum.LE_SHOW_MIM, "Update_TotalMetric(): mi=" + this.MovingMapItem.Name + " current=" + currentStack.ToString() + " " + prevLeaving.ToString() + "->" + this.MetricLeaving.ToString());
-         IStack? targetStack = stacks.Find(this.TargetTerritory);
-         int prevObs = this.MetricObs;
-         int prevTake = this.MetricTakeover;
-         SetObservationMetric(targetStack, stacks);
-         SetTakeoverMetric(targetStack);
-         if (null != targetStack)
-            Logger.Log(LogEnum.LE_SHOW_MIM, "Update_TotalMetric(): mi=" + this.MovingMapItem.Name + " target=" + targetStack.ToString() + " " + prevObs.ToString() + "->" + this.MetricObs.ToString() + " " + prevTake.ToString() + "->" + this.MetricTakeover.ToString());
-         SetMetricGuard(currentStack, targetStack, stacks); 
+         IStack? previousStack = proposedStacks.Find(this.MovingMapItem.TerritoryStarting);
+         SetLeavingMetric(previousStack);
+         IStack? proposedStack = proposedStacks.Find(this.TargetTerritory);
+         SetObservationMetric(proposedStack, proposedStacks, true);
+         SetTakeoverMetric(proposedStack, true);
+         SetMetricGuard(previousStack, proposedStack, proposedStacks); 
          MetricTotal = MetricDenyTown + MetricObs + MetricLeaving + MetricTakeover + MetricZebulon + MetricAlienCenter + MetricTownCenter + MetricGuard;
+         if( (null != previousStack) && (null != proposedStack)  )
+            Logger.Log(LogEnum.LE_SHOW_ALIEN_MOVE_METRIC, "\t\t\t\t#############################################UpdateTotalMetric(): " + this.MovingMapItem.ToString() + " in cs=" + previousStack.ToString() + "(" + this.MovingMapItem.TerritoryStarting.ToString() + ") moving to ts=" + proposedStack.ToString());
+         else if( (null == previousStack) && (null != proposedStack) )
+            Logger.Log(LogEnum.LE_SHOW_ALIEN_MOVE_METRIC, "\t\t\t\t#############################################UpdateTotalMetric(): " + this.MovingMapItem.ToString() + " in cs=null(" + this.MovingMapItem.TerritoryStarting.ToString() + ") moving to ts=" + proposedStack.ToString());
+         else if ((null != previousStack) && (null == proposedStack))
+            Logger.Log(LogEnum.LE_SHOW_ALIEN_MOVE_METRIC, "\t\t\t\t#############################################UpdateTotalMetric(): " + this.MovingMapItem.ToString() + " in cs=" + previousStack.ToString() + "(" + this.MovingMapItem.TerritoryStarting.ToString() + ") moving to null");
+
       }
       public override String ToString()
       {

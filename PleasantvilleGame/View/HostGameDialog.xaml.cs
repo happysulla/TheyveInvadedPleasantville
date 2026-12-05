@@ -10,10 +10,12 @@ namespace PleasantvilleGame
       public string SessionName { get; private set; } = "Pleasantville Session";
       public int Port { get; private set; } = MultiplayerSessionManager.DEFAULT_HOST_PORT;
       public string HostAddress { get; private set; } = "127.0.0.1";
+      private bool myIsInitialized = false;
 
       public HostGameDialog()
       {
          InitializeComponent();
+         myIsInitialized = true;
          HostAddressComboBox.ItemsSource = MultiplayerSessionManager.GetAdvertisedHostAddresses();
          HostAddressComboBox.SelectedIndex = 0;
          UpdateClientAddressPreview();
@@ -49,7 +51,7 @@ namespace PleasantvilleGame
 
       private void HostAddressComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
       {
-         //UpdateClientAddressPreview();
+         UpdateClientAddressPreview();
       }
 
       private void PortTextBox_TextChanged(object sender, TextChangedEventArgs e)
@@ -59,15 +61,15 @@ namespace PleasantvilleGame
 
       private void UpdateClientAddressPreview()
       {
-         //string hostAddress = HostAddressComboBox.SelectedItem as string ?? "127.0.0.1";
-         string hostAddress = "127.0.0.1";
+         if (false == myIsInitialized)
+            return;
+         string hostAddress = HostAddressComboBox.SelectedItem as string ?? "127.0.0.1";
          int port = MultiplayerSessionManager.DEFAULT_HOST_PORT;
          if (int.TryParse(PortTextBox.Text.Trim(), out int parsedPort) && parsedPort >= 1 && parsedPort <= 65535)
          {
             port = parsedPort;
          }
-
-         //ClientAddressTextBox.Text = MultiplayerSessionManager.BuildServerAddress(hostAddress, port);
+         ClientAddressTextBox.Text = MultiplayerSessionManager.BuildServerAddress(hostAddress, port);
       }
    }
 }

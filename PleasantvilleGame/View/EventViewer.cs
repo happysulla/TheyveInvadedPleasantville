@@ -989,11 +989,11 @@ namespace PleasantvilleGame
                {
                   case "ReadRules":
                   case "PlayTown":
-                  case "HostGame":
-                  case "JoinGame":
                      b.IsEnabled = true;
                      break;
                   case "PlayAlien":
+                  case "HostGame":
+                  case "JoinGame":
                      b.IsEnabled = false;
                      break;
                   default:

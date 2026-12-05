@@ -59,7 +59,7 @@ namespace PleasantvilleGame
             newStacks.Add(newStack);
             foreach (IMapItem mi in stack.MapItems)
             {
-               mi.TerritoryCurrent = mi.TerritoryStarting = stack.Territory;
+               mi.TerritoryCurrent = stack.Territory;
                newStack.MapItems.Add(mi);
             }
          }
@@ -220,6 +220,56 @@ namespace PleasantvilleGame
          }
          Logger.Log(LogEnum.LE_SHOW_STACK_DEL, "Stack.Shuffle(): AFTER stacks=" + newStacks.ToString());
          return newStacks;
+      }
+      public string Compare(IStacks stacks)
+      {
+         StringBuilder sb = new StringBuilder( "Compare(): ");
+         sb.Append("\n----------------------------------------");
+         foreach (object o in myList)
+         {
+            IStack stack = (IStack)o;
+            IStack? stack2 = stacks.Find(stack.Territory);
+            if( null == stack2 )
+            {
+               sb.Append("\nSTACK1=");
+               sb.Append(stack.ToString());
+               continue;
+            }
+            foreach (MapItem mapItem in stack.MapItems)
+            {
+               if( null == stack2.MapItems.Find(mapItem.Name) )
+               {
+                  sb.Append("\nMI1=");
+                  sb.Append(mapItem.Name);
+                  sb.Append("(");
+                  sb.Append(stack2.Territory.ToString());
+                  sb.Append(")");
+               }
+            }
+         }
+         sb.Append("\n...................................");
+         foreach (IStack stack in stacks)
+         {
+            IStack? stack1 = this.Find(stack.Territory);
+            if (null == stack1)
+            {
+               sb.Append("\nSTACK2=");
+               sb.Append(stack.ToString());
+               continue;
+            }
+            foreach (MapItem mapItem in stack.MapItems)
+            {
+               if (null == stack1.MapItems.Find(mapItem.Name))
+               {
+                  sb.Append("\nMI2=");
+                  sb.Append(mapItem.Name);
+                  sb.Append("(");
+                  sb.Append(stack.Territory.ToString());
+                  sb.Append(")");
+               }
+            }
+         }
+         return sb.ToString();
       }
       public override string ToString()
       {

@@ -418,10 +418,10 @@ namespace PleasantvilleGame
          Logger.Log(LogEnum.LE_SHOW_MIM_BEST_PATH, "Get_ShortestRandomPath(): moving from " + startT.ToString() + " to " + endT.ToString() + " using " + bestPath.ToString());
          return bestPath;
       }
-      public static bool IsMapItemWithingRange(IMapItem moving, ITerritory target)
+      public static bool IsMapItemWithinRange(IMapItem moving, ITerritory target)
       {
          ITerritories territories = GetTerritoriesWithinRange(moving.TerritoryCurrent, moving.Movement);
-         Logger.Log(LogEnum.LE_SHOW_TERRITORIES, "Get_TerritoriesWithinRange(): mi=" + moving.Name + " m=" + moving.Movement + " territories=" + territories.ToString());
+         Logger.Log(LogEnum.LE_SHOW_TERRITORIES, "Is_MapItemWithinRange(): mi=" + moving.Name + " m=" + moving.Movement + " territories=" + territories.ToString());
          if (true == territories.Contains(target))
             return true;
          else
