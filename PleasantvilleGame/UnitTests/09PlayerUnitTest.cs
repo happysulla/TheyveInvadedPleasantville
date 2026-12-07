@@ -301,7 +301,7 @@ namespace PleasantvilleGame
          //=========================================================
          else if (CommandName == myCommandNames[4])
          {
-            Logger.Log(LogEnum.LE_SHOW_ALIEN_MOVE_METRIC, "PlayerUnitTest.Command():  =================================================================================================================");
+            Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE, "PlayerUnitTest.Command():  =================================================================================================================");
             IMetricAlienMoves moves = new MetricAlienMoves();
             IStacks newStacks = gi.Stacks.Clone();
             PlayerAlienComputerMoveMgr moveMgr = new PlayerAlienComputerMoveMgr();
@@ -339,7 +339,7 @@ namespace PleasantvilleGame
          //=========================================================
          else if (CommandName == myCommandNames[5])
          {
-            Logger.Log(LogEnum.LE_SHOW_ALIEN_MOVE_METRIC, "PlayerUnitTest.Command(5):  =================================================================================================================");
+            Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE, "PlayerUnitTest.Command(5):  =================================================================================================================");
             IMetricAlienMoves moves = new MetricAlienMoves();
             IStacks newStacks = gi.Stacks.Clone();
             PlayerAlienComputerMoveMgr moveMgr = new PlayerAlienComputerMoveMgr();
@@ -434,7 +434,7 @@ namespace PleasantvilleGame
                Logger.Log(LogEnum.LE_ERROR, "PlayerUnitTest.NextTest(): MovePerson() failed for mi=" + TableMgr.BANK_PRESIDENT);
                return false;
             }
-            Logger.Log(LogEnum.LE_SHOW_ALIEN_MOVE_METRIC, "PlayerUnitTest.Command(6):  =================================================================================================================");
+            Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE, "PlayerUnitTest.Command(6):  =================================================================================================================");
             IMetricAlienMoves moves = new MetricAlienMoves();
             IStacks newStacks = gi.Stacks.Clone();
             PlayerAlienComputerMoveMgr moveMgr = new PlayerAlienComputerMoveMgr();
@@ -476,9 +476,9 @@ namespace PleasantvilleGame
             //-------------------------
             IMapItemMoves mapItemMoves = new MapItemMoves();
             moves = moves.Sort();
-            Logger.Log(LogEnum.LE_SHOW_ALIEN_MOVE_METRIC, "PlayerUnitTest.Command(3): +++++++++++++++++++++++++++++++++++++++++++++++++++++++");
+            Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE, "PlayerUnitTest.Command(3): +++++++++++++++++++++++++++++++++++++++++++++++++++++++");
             foreach (IMetricAlienMove mam in moves)
-               Logger.Log(LogEnum.LE_SHOW_ALIEN_MOVE_METRIC, "PlayerUnitTest.Command(3): " + mam.ToString());
+               Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE, "PlayerUnitTest.Command(3): " + mam.ToString());
             foreach (IMetricAlienMove mam in moves)
             {
                mam.MovingMapItem.MovementUsed = 0;
@@ -509,9 +509,9 @@ namespace PleasantvilleGame
             //-------------------------
             IMapItemMoves mapItemMoves = new MapItemMoves();
             moves = moves.Sort();
-            Logger.Log(LogEnum.LE_SHOW_ALIEN_MOVE_METRIC, "PlayerUnitTest.Command(4): +++++++++++++++++++++++++++++++++++++++++++++++++++++++");
+            Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE, "PlayerUnitTest.Command(4): +++++++++++++++++++++++++++++++++++++++++++++++++++++++");
             foreach (IMetricAlienMove mam in moves)
-               Logger.Log(LogEnum.LE_SHOW_ALIEN_MOVE_METRIC, "PlayerUnitTest.Command(4): " + mam.ToString());
+               Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE, "PlayerUnitTest.Command(4): " + mam.ToString());
             foreach (IMetricAlienMove mam in moves)
             {
                mam.MovingMapItem.MovementUsed = 0;
