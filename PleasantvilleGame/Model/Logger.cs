@@ -52,6 +52,7 @@ namespace PleasantvilleGame
       LE_SHOW_MIM_MOVING_COUNT,
       LE_SHOW_MIM_BEST_PATH,
       LE_MIM_RETURN_TO_START,
+      LE_SHOW_MIM_PATH_REDUCE,
       //-------------
       LE_SHOW_UNCONTROLLED,
       LE_SHOW_CONTROLLED,
@@ -173,6 +174,7 @@ namespace PleasantvilleGame
          //SetOn(LogEnum.LE_SHOW_MIM_ADD);
          //SetOn(LogEnum.LE_SHOW_MIM_CLEAR);
          //SetOn(LogEnum.LE_SHOW_MIM_BEST_PATH);
+         SetOn(LogEnum.LE_SHOW_MIM_PATH_REDUCE);
          //-------------
          SetOn(LogEnum.LE_SHOW_UNCONTROLLED);
          SetOn(LogEnum.LE_SHOW_CONTROLLED);

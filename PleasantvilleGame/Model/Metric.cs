@@ -430,6 +430,8 @@ namespace PleasantvilleGame
          }
          else
          {
+            int knownAlienCount = 0;
+            int unknownAlienCount = 0;
             foreach (IMapItem mi in targetStack.MapItems)
             {
                if ((true == mi.IsKilled) || (true == mi.IsKnockedout) || (true == mi.IsSurrendered) || (mi.Name == MovingMapItem.Name) )  // Unconscious, dead, or surrendered cannot partipate
@@ -449,16 +451,28 @@ namespace PleasantvilleGame
                else if ((true == mi.IsAlienUnknown) && ("Zebulon" != mi.Name)) // dont count Zebulon
                {
                   if (true == mi.IsTiedUp)
+                  {
                      isTiedUpInTerritory = true;
-                  alienCombatInTargetStack += mi.Combat;
-                  MetricGuard += 8;
+                  }
+                  else
+                  {
+                     unknownAlienCount++;
+                     alienCombatInTargetStack += mi.Combat;
+                     MetricGuard += 8;
+                  }
                }
                else if ((true == mi.IsAlienKnown) && ("Zebulon" != mi.Name)) // dont count Zebulon
                {
                   if (true == mi.IsTiedUp)
+                  {
                      isTiedUpInTerritory = true;
-                  alienCombatInTargetStack += mi.Combat;
-                  MetricGuard += 16;
+                  }
+                  else
+                  {
+                     knownAlienCount++;
+                     alienCombatInTargetStack += mi.Combat;
+                     MetricGuard += 16;
+                  }
                }
                else if (true == mi.IsWary)
                {

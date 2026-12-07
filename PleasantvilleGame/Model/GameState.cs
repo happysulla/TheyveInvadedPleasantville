@@ -1912,8 +1912,9 @@ namespace PleasantvilleGame
                IStack? stack = gi.Stacks.Find(t);
                if (null == stack)
                   break;
-               int uncontrolledStackingCount = Territory.GetStackingCount(stack, mim.MapItem);
-               if (2 < uncontrolledStackingCount) // cannot move to this territory because of stacking limits
+               int stackingCount = Territory.GetStackingCount(stack, mim.MapItem);
+               Logger.Log(LogEnum.LE_SHOW_MIM_PATH_REDUCE, "Create_RandomMoves(): sc=" + stackingCount.ToString() + " for mi=" + mim.MapItem.Name + " moving to t=" + t.ToString() + " in s=" + stack.ToString());
+               if (3 < stackingCount) // cannot move to this territory because of stacking limits
                   mim.BestPath.Territories.RemoveAt(mim.BestPath.Territories.Count - 1);
                else
                   break;
