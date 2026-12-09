@@ -70,7 +70,7 @@ namespace PleasantvilleGame
       {
          if (null == startingStack)
          {
-            Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE_DETAIL, "\t\t\t\t\tlllllllllllllllllllllllllSet_LeavingMetric(): mi=" + this.MovingMapItem.Name + " in null(" + this.MovingMapItem.TerritoryStarting.ToString() + ")");
+            Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE_DETAIL, "\t\t\tlllllllllllllllllllllllllSet_LeavingMetric(): mi=" + this.MovingMapItem.Name + " in null(" + this.MovingMapItem.TerritoryStarting.ToString() + ")");
             this.MetricLeaving = 100;
             return;
          }
@@ -174,10 +174,10 @@ namespace PleasantvilleGame
             MetricLeaving = Math.Max(125, MetricLeaving + 50);
          if (0 < stunCount)
             MetricLeaving = Math.Min(-25, MetricLeaving - 50);
-         Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE_DETAIL, "\t\t\t\t\tlllllllllllllllllllllllllSet_LeavingMetric():Set_LeavingMetric(): mi=" + this.MovingMapItem.Name + " in " + startingStack.ToString() + " uc=" + uncontrolledCount.ToString() + " ac=" + alienCount.ToString() + " in?=" + isMovingMapItemInStack.ToString());
+         Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE_DETAIL, "\t\t\tlllllllllllllllllllllllllSet_LeavingMetric():Set_LeavingMetric(): mi=" + this.MovingMapItem.Name + " in " + startingStack.ToString() + " uc=" + uncontrolledCount.ToString() + " ac=" + alienCount.ToString() + " in?=" + isMovingMapItemInStack.ToString());
 
       }
-      public void SetObservationMetric(IStack? targetStack, IStacks stacks, bool isPrint=false)
+      public void SetObservationMetric(IStack? targetStack, IStacks stacks)
       {
          double pTotal = 1.0; // probability of observation = 1 - (1-p0)(1-p1)(1-p3).... where p is the probability of observation from that hex
          //----------------------------
@@ -215,14 +215,11 @@ namespace PleasantvilleGame
                if( 0 < observerCount )
                {
                   pTotal *=  Math.Pow(0.3333333, observerCount); // for each observer above 1, there is 1-4 die roll to observe
-                  if (true == isPrint)
-                  {
-                     if (null == targetStack)
-                        Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE_DETAIL, "\t\t\t\t\toooooooooooooooooooooooooSet_ObservationMetric(): MovingMapItem=" + this.MovingMapItem.ToString() + " observeCount=" + observerCount.ToString() + " in null " + stacks.ToString() + " from " + stack1.ToString());
+                  if (null == targetStack)
+                     Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE_DETAIL, "\t\t\toooooooooooooooooooooooooSet_ObservationMetric(): MovingMapItem=" + this.MovingMapItem.ToString() + " observeCount=" + observerCount.ToString() + " in null from " + stack1.ToString());
 
-                     else
-                        Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE_DETAIL, "\t\t\t\t\toooooooooooooooooooooooooSet_ObservationMetric(): MovingMapItem=" + this.MovingMapItem.ToString() + " observeCount=" + observerCount.ToString() + " in " + targetStack.ToString() + " from " + stack1.ToString());
-                  }
+                  else
+                     Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE_DETAIL, "\t\t\toooooooooooooooooooooooooSet_ObservationMetric(): MovingMapItem=" + this.MovingMapItem.ToString() + " observeCount=" + observerCount.ToString() + " in " + targetStack.ToString() + " from " + stack1.ToString());
                }
                continue;
             }
@@ -231,24 +228,20 @@ namespace PleasantvilleGame
                if ((this.MovingMapItem.Name == mi.Name) || (true == mi.IsAlien()) || (true == mi.IsKnockedout) || (true == mi.IsKilled)) // aliens do not observer and cannot observe onself
                   continue;
                pTotal *= (1 - kvp.Value);
-               if (true == isPrint)
-               {
-                  if( null == targetStack)
-                     Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE_DETAIL, "\t\t\t\t\toooooooooooooooooooooooooSet_ObservationMetric(): MovingMapItem=" + this.MovingMapItem.ToString() + " observer=" + mi.ToString() + " in null " + stacks.ToString() + " from " + stack1.ToString());
-                  else
-                     Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE_DETAIL, "\t\t\t\t\toooooooooooooooooooooooooSet_ObservationMetric(): MovingMapItem=" + this.MovingMapItem.ToString() + " observer=" + mi.ToString() + " in " + targetStack.ToString() + " from " + stack1.ToString());
-               }
-
+               if( null == targetStack)
+                  Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE_DETAIL, "\t\t\toooooooooooooooooooooooooSet_ObservationMetric(): MovingMapItem=" + this.MovingMapItem.ToString() + " observer=" + mi.ToString() + " in null from " + stack1.ToString());
+               else
+                  Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE_DETAIL, "\t\t\toooooooooooooooooooooooooSet_ObservationMetric(): MovingMapItem=" + this.MovingMapItem.ToString() + " observer=" + mi.ToString() + " in " + targetStack.ToString() + " from " + stack1.ToString());
             }
          }
          MetricObs = (int)((100.0) * (pTotal));  // probability of not being observed
       }
-      public void SetTakeoverMetric(IStack? targetStack, bool isPrint=false)
+      public void SetTakeoverMetric(IStack? targetStack)
       {
-         if (null == targetStack)
+         if (null == targetStack) // target stack is null if moving to a place without other mapitems
          {
-            Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE_DETAIL, "\t\t\t\t\tttttttttttttttttttttttttttSet_TakeoverMetric(): mi=" + this.MovingMapItem.Name + " in null(" + this.TargetTerritory.ToString() + ")");
-            this.MetricTakeover = -1; // moving to an empty stack
+            Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE_DETAIL, "\t\t\tttttttttttttttttttttttttttSet_TakeoverMetric(): mi=" + this.MovingMapItem.Name + " in null(" + this.TargetTerritory.ToString() + ")");
+            this.MetricTakeover = 0; // moving to an empty stack
             return;
          }
          //--------------------------------
@@ -290,13 +283,13 @@ namespace PleasantvilleGame
                      this.MetricTakeover = -2; // this should never happen
                      break;
                   case 1:
-                     this.MetricTakeover = 21; // one alien by iteself
+                     this.MetricTakeover = 1; // one alien by iteself
                      break;
                   case 2:
-                     this.MetricTakeover = 22; // two aliens stacked together may confused town player - so there is some benifit
+                     this.MetricTakeover = 30; // two aliens stacked together may confused town player - so there is some benifit
                      break;
                   default:
-                     this.MetricTakeover = 23; // three aliens stacked together
+                     this.MetricTakeover = 25; // three aliens stacked together
                      break;
                }
                break;
@@ -310,10 +303,10 @@ namespace PleasantvilleGame
                      this.MetricTakeover = 100;
                      break;
                   case 2:
-                     this.MetricTakeover = 40; 
+                     this.MetricTakeover = 35; 
                      break;
                   default:
-                     this.MetricTakeover = 41;
+                     this.MetricTakeover = 36;
                      break;
                }
                break;
@@ -321,16 +314,16 @@ namespace PleasantvilleGame
                switch (alienCount)
                {
                   case 0:
-                     this.MetricTakeover = 50;
+                     this.MetricTakeover = 29;
                      break;
                   case 1:
-                     this.MetricTakeover = 20;
+                     this.MetricTakeover = 55;
                      break;
                   case 2:
-                     this.MetricTakeover = 19; 
+                     this.MetricTakeover = 94; 
                      break;
                   default:
-                     this.MetricTakeover = 99;
+                     this.MetricTakeover = 98;
                      break;
                }
                break;
@@ -338,16 +331,16 @@ namespace PleasantvilleGame
                switch (alienCount)
                {
                   case 0:
-                     this.MetricTakeover = 0;
+                     this.MetricTakeover = 2;
                      break;
                   case 1:
-                     this.MetricTakeover = 18;
+                     this.MetricTakeover = 50;
                      break;
                   case 2:
-                     this.MetricTakeover = 19;
+                     this.MetricTakeover = 93;
                      break;
                   default:
-                     this.MetricTakeover = 100;
+                     this.MetricTakeover = 97;
                      break;
                }
                break;
@@ -356,10 +349,9 @@ namespace PleasantvilleGame
             MetricTakeover -= 50;
          if (0 < stunCount)
             MetricTakeover += 50;
-         if (true == isPrint)
-            Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE_DETAIL, "\t\t\t\t\tttttttttttttttttttttttttttSet_TakeoverMetric(): MovingMapItem=" + this.MovingMapItem.ToString() + " in " + targetStack.ToString() + " uc=" + uncontrolledCount.ToString() + " ac=" + alienCount.ToString() + " in?=" + isMovingMapItemInStack.ToString());
+         Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE_DETAIL, "\t\t\tttttttttttttttttttttttttttSet_TakeoverMetric(): MovingMapItem=" + this.MovingMapItem.ToString() + " in " + targetStack.ToString() + " uc=" + uncontrolledCount.ToString() + " ac=" + alienCount.ToString() + " in?=" + isMovingMapItemInStack.ToString());
       }
-      public void SetMetricAlienCenter(IMapPoint center, ITerritory starting, ITerritory ending)
+      public int SetMetricAlienCenter(IMapPoint center, ITerritory starting, ITerritory ending)
       {
          double xdiffStart = Math.Abs(center.X - starting.CenterPoint.X);
          double ydiffStart = Math.Abs(center.Y - starting.CenterPoint.Y);
@@ -372,9 +364,9 @@ namespace PleasantvilleGame
          int normalizedEnd = 50 - Math.Min(50, (int)(50 * rawDiffEnd / 500));
          int diff = Math.Max(0, (rawDiffEnd - rawDiffStart));
          int normalizedDiff = 50 - Math.Min(50, (int)(50 * diff / 300));
-         MetricAlienCenter = normalizedEnd + normalizedDiff;
+         return (normalizedEnd + normalizedDiff);
       }
-      public void SetMetricTownCenter(IMapPoint center, ITerritory starting, ITerritory ending)
+      public int SetMetricTownCenter(IMapPoint center, ITerritory starting, ITerritory ending)
       {
          double xdiffStart = Math.Abs(center.X - starting.CenterPoint.X);
          double ydiffStart = Math.Abs(center.Y - starting.CenterPoint.Y);
@@ -387,7 +379,7 @@ namespace PleasantvilleGame
          int normalizedEnd = Math.Min(30, (int)(30 * rawDiffEnd / 500));
          int diff = Math.Max(0, (rawDiffEnd - rawDiffStart));
          int normalizedDiff = Math.Min( 70, (int)(70 * diff / 300));
-         MetricTownCenter = normalizedEnd + normalizedDiff;
+         return (normalizedEnd + normalizedDiff);
       }
       public void SetMetricGuard(IStack? currentStack, IStack? targetStack, IStacks stacks)
       {
@@ -524,15 +516,15 @@ namespace PleasantvilleGame
       }
       public void SetTotalMetric(IStacks proposedStacks, IMapPoint centerZebulon, IMapPoint centerAlien, IMapPoint centerControlled)
       {
-         Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE_DETAIL, "\t\t\t\t#############################################SetTotalMetric(): " + this.MovingMapItem.ToString() + " in " + this.MovingMapItem.TerritoryStarting.ToString() );
+         Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE_DETAIL, "\t\t#############################################SetTotalMetric(): " + this.MovingMapItem.ToString() + " in " + this.MovingMapItem.TerritoryStarting.ToString() );
          IStack? startingStack = proposedStacks.Find(this.MovingMapItem.TerritoryStarting);
          SetLeavingMetric(startingStack);
          IStack? targetStack = proposedStacks.Find(this.TargetTerritory);
          SetObservationMetric(targetStack, proposedStacks);
          SetTakeoverMetric(targetStack);
-         MetricZebulon = GetClosestDistanceMetric(centerZebulon, TargetTerritory);
-         SetMetricAlienCenter(centerAlien, this.MovingMapItem.TerritoryStarting, TargetTerritory);
-         SetMetricTownCenter(centerControlled, this.MovingMapItem.TerritoryStarting, TargetTerritory);
+         MetricZebulon = SetMetricAlienCenter(centerZebulon, this.MovingMapItem.TerritoryStarting, TargetTerritory);
+         MetricAlienCenter = SetMetricAlienCenter(centerAlien, this.MovingMapItem.TerritoryStarting, TargetTerritory);
+         MetricTownCenter = SetMetricTownCenter(centerControlled, this.MovingMapItem.TerritoryStarting, TargetTerritory);
          SetMetricGuard(startingStack, targetStack, proposedStacks);
          MetricTotal = MetricFixStacking + MetricDenyTown + MetricObs + MetricLeaving + MetricTakeover + MetricZebulon + MetricAlienCenter + MetricTownCenter + MetricGuard + MetricGuardZebulon;
       }
@@ -541,8 +533,8 @@ namespace PleasantvilleGame
          IStack? previousStack = proposedStacks.Find(this.MovingMapItem.TerritoryStarting);
          SetLeavingMetric(previousStack);
          IStack? proposedStack = proposedStacks.Find(this.TargetTerritory);
-         SetObservationMetric(proposedStack, proposedStacks, true);
-         SetTakeoverMetric(proposedStack, true);
+         SetObservationMetric(proposedStack, proposedStacks);
+         SetTakeoverMetric(proposedStack);
          SetMetricGuard(previousStack, proposedStack, proposedStacks); 
          MetricTotal = MetricDenyTown + MetricObs + MetricLeaving + MetricTakeover + MetricZebulon + MetricAlienCenter + MetricTownCenter + MetricGuard;
          if( (null != previousStack) && (null != proposedStack)  )

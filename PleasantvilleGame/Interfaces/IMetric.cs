@@ -22,11 +22,11 @@ namespace PleasantvilleGame
       int MetricTakeover { get; set; }
       int MetricGuard { get; set; }
       int MetricGuardZebulon { get; set; } // form a ring around Zebulon to protect from attack
-      void SetObservationMetric(IStack? stack, IStacks stacks, bool isPrint = false);
+      void SetObservationMetric(IStack? stack, IStacks stacks);
       void SetLeavingMetric(IStack? stack);
-      void SetTakeoverMetric(IStack? stack, bool isPrint = false);
-      void SetMetricAlienCenter(IMapPoint center, ITerritory starting, ITerritory ending);
-      void SetMetricTownCenter(IMapPoint center, ITerritory starting, ITerritory ending);
+      void SetTakeoverMetric(IStack? stack);
+      int SetMetricAlienCenter(IMapPoint center, ITerritory starting, ITerritory ending);
+      int SetMetricTownCenter(IMapPoint center, ITerritory starting, ITerritory ending);
       void SetMetricGuard(IStack? currentStack, IStack? targetStack, IStacks stacks);
       void SetTotalMetric(IStacks proposedStacks, IMapPoint centerZebulon, IMapPoint centerAlien, IMapPoint centerControlled);
       void UpdateTotalMetric(IStacks proposedStacks);

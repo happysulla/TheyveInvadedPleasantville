@@ -303,6 +303,12 @@ namespace PleasantvilleGame
             current.RemoveAt(current.Count - 1);
          }
       }
+      static double StandardDeviation(IEnumerable<double> values)
+      {
+         double avg = values.Average();
+         double sumOfSquares = values.Sum(v => Math.Pow(v - avg, 2));
+         return Math.Sqrt(sumOfSquares / (values.Count() - 1)); // Sample SD
+      }
    }
    public static class AssemblyInfo
    {
