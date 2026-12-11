@@ -305,7 +305,8 @@ namespace PleasantvilleGame
             IMetricAlienMoves moves = new MetricAlienMoves();
             IStacks newStacks = gi.Stacks.Clone();
             PlayerAlienComputerMoveMgr moveMgr = new PlayerAlienComputerMoveMgr();
-            if (false == moveMgr.CreateZebulonGuardMoves(newStacks, ref moves))
+            WeightingFactor wf = new WeightingFactor();
+            if (false == moveMgr.CreateZebulonGuardMoves(wf, newStacks, ref moves))
             {
                Logger.Log(LogEnum.LE_ERROR, "PlayerUnitTest.Command():  AddReduceStackingMoves() returned false");
                return false;
@@ -343,7 +344,8 @@ namespace PleasantvilleGame
             IMetricAlienMoves moves = new MetricAlienMoves();
             IStacks newStacks = gi.Stacks.Clone();
             PlayerAlienComputerMoveMgr moveMgr = new PlayerAlienComputerMoveMgr();
-            if (false == moveMgr.AddReduceStackingMoves(ref newStacks, gi.Zebulon.TerritoryCurrent.CenterPoint, ref moves))
+            WeightingFactor wf = new WeightingFactor();
+            if (false == moveMgr.AddReduceStackingMoves(wf, ref newStacks, gi.Zebulon.TerritoryCurrent.CenterPoint, ref moves))
             {
                Logger.Log(LogEnum.LE_ERROR, "PlayerUnitTest.Command():  AddReduceStackingMoves() returned false");
                return false;
@@ -438,7 +440,8 @@ namespace PleasantvilleGame
             IMetricAlienMoves moves = new MetricAlienMoves();
             IStacks newStacks = gi.Stacks.Clone();
             PlayerAlienComputerMoveMgr moveMgr = new PlayerAlienComputerMoveMgr();
-            if (false == moveMgr.AddMoveAwayFromControlledMoves(ref newStacks, gi.Zebulon.TerritoryCurrent.CenterPoint, ref moves))
+            WeightingFactor wf = new WeightingFactor();
+            if (false == moveMgr.AddMoveAwayFromControlledMoves(wf, ref newStacks, gi.Zebulon.TerritoryCurrent.CenterPoint, ref moves))
             {
                Logger.Log(LogEnum.LE_ERROR, "PlayerUnitTest.Command():  AddMoveAwayFromControlledMoves() returned false");
                return false;
@@ -468,7 +471,8 @@ namespace PleasantvilleGame
             IMetricAlienMoves moves = new MetricAlienMoves();
             IStacks newStacks = gi.Stacks.Clone();
             PlayerAlienComputerMoveMgr moveMgr = new PlayerAlienComputerMoveMgr();
-            if (false == moveMgr.AddAlienControlledMoves(ref newStacks, gi.Zebulon.TerritoryCurrent.CenterPoint, ref moves))
+            WeightingFactor wf = new WeightingFactor();
+            if (false == moveMgr.AddAlienControlledMoves(wf, ref newStacks, gi.Zebulon.TerritoryCurrent.CenterPoint, ref moves))
             {
                Logger.Log(LogEnum.LE_ERROR, "PlayerUnitTest.Command():  AddMoveAwayFromControlledMoves() returned false");
                return false;
@@ -501,7 +505,8 @@ namespace PleasantvilleGame
             IMetricAlienMoves moves = new MetricAlienMoves();
             IStacks newStacks = gi.Stacks.Clone();
             PlayerAlienComputerMoveMgr moveMgr = new PlayerAlienComputerMoveMgr();
-            if (false == moveMgr.AddUncontrolledMoves(ref newStacks, gi.Zebulon.TerritoryCurrent.CenterPoint, ref moves))
+            WeightingFactor wf = new WeightingFactor();
+            if (false == moveMgr.AddUncontrolledMoves(wf, ref newStacks, gi.Zebulon.TerritoryCurrent.CenterPoint, ref moves))
             {
                Logger.Log(LogEnum.LE_ERROR, "PlayerUnitTest.Command():  AddMoveAwayFromControlledMoves() returned false");
                return false;
