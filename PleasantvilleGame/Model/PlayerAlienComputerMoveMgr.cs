@@ -44,8 +44,7 @@ namespace PleasantvilleGame
          //        *** Closer to Zebulon
          //        *** Closer to Alien Center
          //        *** Away from Controlled Center
-         //                                        s,  d,  o,  l,  t, zc, ac, tc,  g, zg 
-         WeightingFactor wf = new WeightingFactor(10, 11, 11, 10, 12, 10, 08, 10, 08, 10); 
+
          //    --- Middle Game
          //        *** Takeover Stunned Controlled
          //        *** Free Tied-up Aliens
@@ -72,34 +71,43 @@ namespace PleasantvilleGame
          //    --- If an alien cannot get to an area, consider moving the uncontrolled to it
          //    --- Move units away from controlled townsperson
          //-------------------------------------------------------
+         //                                        s,  d,  o,  l,  t, zc, ac, tc,  g, zg 
+         WeightingFactor wf = new WeightingFactor(10, 14, 12, 10, 14, 08, 08, 10, 05, 09);
+         CenterPointData cpd = new CenterPointData(gi.Stacks);
+         if( true == cpd.myIsCtorError)
+         {
+            Logger.Log(LogEnum.LE_ERROR, "Create_Moves(): CenterPointData() returned error");
+            return false;
+         }
+         //-------------------------------------------------------
          IMetricAlienMoves moves = new MetricAlienMoves();
          IStacks proposedStacks = gi.Stacks.Clone();
          //-------------------------------------------------------
-         if (false == AddReduceStackingMoves(wf, ref proposedStacks, gi.Zebulon.TerritoryCurrent.CenterPoint, ref moves))
+         if (false == AddReduceStackingMoves(wf, cpd, ref proposedStacks, ref moves))
          {
             Logger.Log(LogEnum.LE_ERROR, "Create_Moves(): Add_MoveAwayFromControlledMoves() returned error");
             return false;
          }
          //-------------------------------------------------------
-         if (false == AddMoveAwayFromControlledMoves(wf, ref proposedStacks, gi.Zebulon.TerritoryCurrent.CenterPoint, ref moves))
+         if (false == AddMoveAwayFromControlledMoves(wf, cpd, ref proposedStacks, ref moves))
          {
             Logger.Log(LogEnum.LE_ERROR, "Create_Moves(): Add_MoveAwayFromControlledMoves() returned error");
             return false;
          }
          //-------------------------------------------------------
-         if (false == AddAlienControlledMoves(wf, ref proposedStacks, gi.Zebulon.TerritoryCurrent.CenterPoint, ref moves))
+         if (false == AddAlienControlledMoves(wf, cpd, ref proposedStacks, ref moves))
          {
             Logger.Log(LogEnum.LE_ERROR, "Create_Moves(): Add_MoveAwayFromControlledMoves() returned error");
             return false;
          }
          //-------------------------------------------------------
-         if (false == AddUncontrolledMoves(wf, ref proposedStacks, gi.Zebulon.TerritoryCurrent.CenterPoint, ref moves))
+         if (false == AddUncontrolledMoves(wf, cpd, ref proposedStacks, ref moves))
          {
             Logger.Log(LogEnum.LE_ERROR, "Create_Moves(): Add_UncontrolledMoves() returned error");
             return false;
          }
          //-------------------------------------------------------
-         Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE, "Create_Moves(): ==================================================");
+         Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE_COMBO, "Create_Moves(): ==================================================");
          foreach (IMetricAlienMove mam in moves)
             Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE, "Create_Moves(): " + mam.ToString(wf));
          IMetricAlienMoves? bestMoves = null;
@@ -153,11 +161,8 @@ namespace PleasantvilleGame
          return true;
       }
       //================================================================
-      public bool AddReduceStackingMoves(WeightingFactor wf, ref IStacks proposedStacks, IMapPoint mpZebulon, ref IMetricAlienMoves candidateMoves)
+      public bool AddReduceStackingMoves(WeightingFactor wf, CenterPointData cpd, ref IStacks proposedStacks, ref IMetricAlienMoves candidateMoves)
       {
-         IMapPoint mpCenterControlled = Territory.GetCenterPointControlled(proposedStacks);
-         IMapPoint mpCenterAlien = Territory.GetCenterPointAlien(proposedStacks);
-         //------------------------------------------
          IStacks overStacks = proposedStacks.Clone();
          foreach (IStack stack in overStacks)
          {
@@ -192,7 +197,7 @@ namespace PleasantvilleGame
                      //------------------------------------------
                      IMetricAlienMove mamCandidateMove = new MetricAlienMove(candidate, closeMapItem.TerritoryCurrent);
                      mamCandidateMove.MetricFixStacking = 500;
-                     mamCandidateMove.SetTotalMetric(wf, proposedStacks, mpZebulon, mpCenterAlien, mpCenterControlled);
+                     mamCandidateMove.SetTotalMetric(wf, cpd, proposedStacks);
                      if (null == closeMapItemStack)
                         Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE, "Add_ReduceStackingMoves(): nnnnnnnnnnnnnnnnnnnnnnnn " + candidate.Name + "-->" + closeMapItem.Name + " in " + mamCandidateMove.TargetTerritory.ToString());
                      else
@@ -205,11 +210,11 @@ namespace PleasantvilleGame
                   {
                      IMetricAlienMove mamCandidateMove = new MetricAlienMove(candidate, t);
                      mamCandidateMove.MetricFixStacking = 500;
-                     mamCandidateMove.SetTotalMetric(wf, proposedStacks, mpZebulon, mpCenterAlien, mpCenterControlled);
+                     mamCandidateMove.SetTotalMetric(wf, cpd, proposedStacks);
                      alienMoveMetrics.Add(mamCandidateMove);
                   }
                   //------------------------------------------
-                  if (false == ChooseBestMoveMetrics(wf, ref proposedStacks, alienMoveMetrics, candidate, ref tempMetrics))
+                  if (false == ChooseBestMoveMetrics(wf, candidate, alienMoveMetrics, ref proposedStacks, ref tempMetrics))
                   {
                      Logger.Log(LogEnum.LE_ERROR, "Add_ReduceStackingMoves(): Choose_BestMoveMetrics() returned false");
                      return false;
@@ -232,7 +237,7 @@ namespace PleasantvilleGame
          }
          return true;
       }
-      public bool AddMoveAwayFromControlledMoves(WeightingFactor wf, ref IStacks proposedStacks, IMapPoint mpZebulon, ref IMetricAlienMoves candidateMoves)
+      public bool AddMoveAwayFromControlledMoves(WeightingFactor wf, CenterPointData cpd, ref IStacks proposedStacks, ref IMetricAlienMoves candidateMoves)
       {
          IMapItems townPeoples = new MapItems();
          IMapItems unknowns = new MapItems();
@@ -269,8 +274,6 @@ namespace PleasantvilleGame
             return true;
          totalMapItems = totalMapItems.Shuffle();
          //------------------------------------
-         IMapPoint mpCenterControlled = Territory.GetCenterPointControlled(proposedStacks);
-         IMapPoint mpCenterAlien = Territory.GetCenterPointAlien(proposedStacks);
          foreach (IMapItem candidate in totalMapItems)
          {
             ITerritories nonOverlappingTerritories = new Territories();
@@ -296,11 +299,11 @@ namespace PleasantvilleGame
                   continue;
                IMetricAlienMove mam = new MetricAlienMove(candidate, t);
                mam.MetricDenyTown = 100; // this gets added to MetricTotal in SetTotalMetric()
-               mam.SetTotalMetric(wf, proposedStacks, mpZebulon, mpCenterAlien, mpCenterControlled);
+               mam.SetTotalMetric(wf, cpd, proposedStacks);
                alienMoveMetrics.Add(mam);
             }
             //------------------------------------
-            if (false == ChooseBestMoveMetrics(wf, ref proposedStacks, alienMoveMetrics, candidate, ref candidateMoves))
+            if (false == ChooseBestMoveMetrics(wf, candidate, alienMoveMetrics, ref proposedStacks, ref candidateMoves))
             {
                Logger.Log(LogEnum.LE_ERROR, "Add_AlienControlledMoves(): Choose_BestMoveMetrics() returned false");
                return false;
@@ -308,7 +311,7 @@ namespace PleasantvilleGame
          }
          return true;
       }
-      public bool AddAlienControlledMoves(WeightingFactor wf, ref IStacks proposedStacks, IMapPoint mpZebulon, ref IMetricAlienMoves candidateMoves)
+      public bool AddAlienControlledMoves(WeightingFactor wf, CenterPointData cpd, ref IStacks proposedStacks, ref IMetricAlienMoves candidateMoves)
       {
          IMapItems aliens = new MapItems();
          IMapItems townPeoples= new MapItems();
@@ -326,9 +329,6 @@ namespace PleasantvilleGame
          }
          townPeoples = townPeoples.Shuffle();
          aliens = aliens.Shuffle();
-         //------------------------------------------
-         IMapPoint mpCenterControlled = Territory.GetCenterPointControlled(proposedStacks);
-         IMapPoint mpCenterAlien = Territory.GetCenterPointAlien(proposedStacks);
          //------------------------------------------
          foreach (IMapItem candidate in aliens)
          {
@@ -358,7 +358,7 @@ namespace PleasantvilleGame
                   if (MAX_STACKING_COUNT < stackCount)
                      continue;
                   IMetricAlienMove mam = new MetricAlienMove(candidate, t);
-                  mam.SetTotalMetric(wf, proposedStacks, mpZebulon, mpCenterAlien, mpCenterControlled);
+                  mam.SetTotalMetric(wf, cpd, proposedStacks);
                   alienMoveMetrics.Add(mam);
                }
             }
@@ -387,10 +387,10 @@ namespace PleasantvilleGame
                   bool isCloseMapItemWithinRange = Territory.IsMapItemWithinRange(closeMapItem, candidate.TerritoryCurrent);
                   //------------------------------------------
                   if ((closeMapItemStackCount <= MAX_STACKING_COUNT) && (false == candidate.IsMovingThisTurn) && (true == isCandidateWithinRange) && (false == closeMapItem.IsWary) && (false == closeMapItem.IsStunned))
-                     mamCandidateMove.SetTotalMetric(wf, proposedStacks, mpZebulon, mpCenterAlien, mpCenterControlled);
+                     mamCandidateMove.SetTotalMetric(wf, cpd, proposedStacks);
                   //------------------------------------------
                   if ((candidateStackCount <= MAX_STACKING_COUNT) && (false == closeMapItem.IsMovingThisTurn) && (true == isCloseMapItemWithinRange))
-                     mamCandidateMove.SetTotalMetric(wf, proposedStacks, mpZebulon, mpCenterAlien, mpCenterControlled);
+                     mamCandidateMove.SetTotalMetric(wf, cpd, proposedStacks);
                   //------------------------------------------
                   if (0 == mamCloseItemMove.MetricTotal && 0 == mamCandidateMove.MetricTotal)
                      continue;
@@ -416,7 +416,7 @@ namespace PleasantvilleGame
                }
             }
             //-------------------------------------------------------------
-            if (false == ChooseBestMoveMetrics(wf, ref proposedStacks, alienMoveMetrics, candidate, ref candidateMoves))
+            if (false == ChooseBestMoveMetrics(wf, candidate, alienMoveMetrics, ref proposedStacks, ref candidateMoves))
             {
                Logger.Log(LogEnum.LE_ERROR, "Add_AlienControlledMoves(): Choose_BestMoveMetrics() returned false");
                return false;
@@ -424,7 +424,7 @@ namespace PleasantvilleGame
          }
          return true;
       }
-      public bool AddUncontrolledMoves(WeightingFactor wf, ref IStacks proposedStacks, IMapPoint mpZebulon, ref IMetricAlienMoves candidateMoves)
+      public bool AddUncontrolledMoves(WeightingFactor wf, CenterPointData cpd, ref IStacks proposedStacks, ref IMetricAlienMoves candidateMoves)
       {
          IMapItems townPeoples = new MapItems();
          IMapItems uncontrolledPeoples = new MapItems();
@@ -442,9 +442,6 @@ namespace PleasantvilleGame
          }
          townPeoples = townPeoples.Shuffle();
          uncontrolledPeoples = uncontrolledPeoples.Shuffle();
-         //------------------------------------
-         IMapPoint mpCenterControlled = Territory.GetCenterPointControlled(proposedStacks);
-         IMapPoint mpCenterAlien = Territory.GetCenterPointAlien(proposedStacks);
          //------------------------------------
          foreach (IMapItem candidate in uncontrolledPeoples)
          {
@@ -474,7 +471,7 @@ namespace PleasantvilleGame
                   if (MAX_STACKING_COUNT < stackCount)
                      continue;
                   IMetricAlienMove mam = new MetricAlienMove(candidate, t);
-                  mam.SetTotalMetric(wf, proposedStacks, mpZebulon, mpCenterAlien, mpCenterControlled);
+                  mam.SetTotalMetric(wf, cpd, proposedStacks);
                   uncontrolledMoveMetrics.Add(mam);
                }
             }
@@ -502,10 +499,10 @@ namespace PleasantvilleGame
                   bool isCloseMapItemWithinRange = Territory.IsMapItemWithinRange(closeMapItem, candidate.TerritoryCurrent);
                   //------------------------------------------
                   if ((closeMapItemStackCount <= MAX_STACKING_COUNT) && (false == candidate.IsMovingThisTurn) && (true == isCandidateWithinRange))
-                     mamCandidateMove.SetTotalMetric(wf, proposedStacks, mpZebulon, mpCenterAlien, mpCenterControlled);
+                     mamCandidateMove.SetTotalMetric(wf, cpd, proposedStacks);
                   //------------------------------------------
                   if ((candidateStackCount <= MAX_STACKING_COUNT) && (false == closeMapItem.IsMovingThisTurn) && (true == isCloseMapItemWithinRange))
-                     mamCloseItemMove.SetTotalMetric(wf,proposedStacks, mpZebulon, mpCenterAlien, mpCenterControlled);
+                     mamCloseItemMove.SetTotalMetric(wf,cpd, proposedStacks);
                   //------------------------------------------
                   if (0 == mamCloseItemMove.MetricTotal && 0 == mamCandidateMove.MetricTotal)
                      continue;
@@ -531,7 +528,7 @@ namespace PleasantvilleGame
                }
             }
             //-------------------------------------------------------------
-            if( false == ChooseBestMoveMetrics(wf, ref proposedStacks, uncontrolledMoveMetrics, candidate, ref candidateMoves))
+            if( false == ChooseBestMoveMetrics(wf, candidate, uncontrolledMoveMetrics, ref proposedStacks, ref candidateMoves))
             {
                Logger.Log(LogEnum.LE_ERROR, "Add_UncontrolledMoves(): Choose_BestMoveMetrics() returned false");
                return false;
@@ -539,7 +536,7 @@ namespace PleasantvilleGame
          }
          return true;
       }
-      public bool CreateZebulonGuardMoves(WeightingFactor wf, IStacks proposedStacks, ref IMetricAlienMoves candidateMoves)
+      public bool CreateZebulonGuardMoves(WeightingFactor wf, CenterPointData cpd, IStacks proposedStacks, ref IMetricAlienMoves candidateMoves)
       {
          IMapItems aliens = new MapItems();
          foreach (IStack stack in proposedStacks)
@@ -577,9 +574,6 @@ namespace PleasantvilleGame
             }
             protectedTerritories.Add(t);
          }
-         //------------------------------------
-         IMapPoint mpCenterControlled = Territory.GetCenterPointControlled(proposedStacks);
-         IMapPoint mpCenterAlien = Territory.GetCenterPointAlien(proposedStacks);
          //------------------------------------
          foreach (IMapItem candidate in aliens) // move aliens to Zebulon location when possible - then move to adjacent hexes to doors in same building
          {
@@ -622,7 +616,7 @@ namespace PleasantvilleGame
                //--------------------------------------
                IMetricAlienMove mamZebulonMove = new MetricAlienMove(candidate, endTerritory);
                mamZebulonMove.MetricGuardZebulon = Math.Max(0, 100 - (numberOfTurnsToReachRoundedUp * 15) + candidate.Combat);
-               mamZebulonMove.SetTotalMetric(wf, proposedStacks, zebulon.TerritoryCurrent.CenterPoint, mpCenterAlien, mpCenterControlled);
+               mamZebulonMove.SetTotalMetric(wf, cpd, proposedStacks);
                alienMoveMetrics.Add(mamZebulonMove);
                IStack? stack = proposedStacks.Find(mamZebulonMove.TargetTerritory);
                if (null == stack)
@@ -656,7 +650,7 @@ namespace PleasantvilleGame
                         isEmptyStackFound = true;
                         IMetricAlienMove mamZebulonMoveClose = new MetricAlienMove(candidate, t);
                         mamZebulonMoveClose.MetricGuardZebulon = (70 + candidate.Combat) * wf.myGuardZebulon;
-                        mamZebulonMoveClose.SetTotalMetric(wf, proposedStacks, zebulon.TerritoryCurrent.CenterPoint, mpCenterAlien, mpCenterControlled);
+                        mamZebulonMoveClose.SetTotalMetric(wf, cpd, proposedStacks);
                         Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE, "Create_ZebulonGuardMoves(): eeeeeeeeeeeeeeeeeeeeeeee " + candidate.Name + " in " + t.ToString());
                         alienMoveMetrics.Add(mamZebulonMoveClose);
                      }
@@ -691,7 +685,7 @@ namespace PleasantvilleGame
                         {
                            IMetricAlienMove mamZebulonMoveClose = new MetricAlienMove(candidate, kvp.Key);
                            mamZebulonMoveClose.MetricGuardZebulon = 70 - (diffBefore - diffAfter);
-                           mamZebulonMoveClose.SetTotalMetric(wf, proposedStacks, zebulon.TerritoryCurrent.CenterPoint, mpCenterAlien, mpCenterControlled);
+                           mamZebulonMoveClose.SetTotalMetric(wf, cpd, proposedStacks);
                            Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE, "Create_ZebulonGuardMoves(): mmmmmmmmmmmmmmmmmmmmmmmm " + candidate.Name + " stack=" + targetStack.ToString());
                            alienMoveMetrics.Add(mamZebulonMoveClose);
                         }
@@ -758,7 +752,7 @@ namespace PleasantvilleGame
                      //--------------------------------------
                      IMetricAlienMove mamZebulonMove = new MetricAlienMove(candidate, endTerritory);
                      mamZebulonMove.MetricGuardZebulon = Math.Max(0, 60 - (numberOfTurnsToReachRoundedUp * 15) + candidate.Combat);
-                     mamZebulonMove.SetTotalMetric(wf, proposedStacks, zebulon.TerritoryCurrent.CenterPoint, mpCenterAlien, mpCenterControlled);
+                     mamZebulonMove.SetTotalMetric(wf, cpd, proposedStacks);
                      alienMoveMetrics.Add(mamZebulonMove);
                      IStack? stack = proposedStacks.Find(mamZebulonMove.TargetTerritory);
                      if (null == stack)
@@ -782,7 +776,7 @@ namespace PleasantvilleGame
                         {
                            mamZebulonMove.MetricGuardZebulon = (70 + candidate.Combat) ;
                         }
-                        mamZebulonMove.SetTotalMetric(wf, proposedStacks, zebulon.TerritoryCurrent.CenterPoint, mpCenterAlien, mpCenterControlled);
+                        mamZebulonMove.SetTotalMetric(wf, cpd, proposedStacks);
                         IStack? targetStack = proposedStacks.Find(t);
                         if (null == targetStack)
                            Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE, "Create_ZebulonGuardMoves(): nnnnnnnnnnnnnnnnnnnnnnnn " + candidate.Name + " in " + t.ToString());
@@ -794,7 +788,7 @@ namespace PleasantvilleGame
                }
             }
             //------------------------------------
-            if (false == ChooseBestMoveMetrics(wf, ref proposedStacks, alienMoveMetrics, candidate, ref candidateMoves))
+            if (false == ChooseBestMoveMetrics(wf, candidate, alienMoveMetrics, ref proposedStacks, ref candidateMoves))
             {
                Logger.Log(LogEnum.LE_ERROR, "Add_ZebulonGuardMoves(): Choose_BestMoveMetrics() returned false");
                return false;
@@ -824,13 +818,13 @@ namespace PleasantvilleGame
             return true;
          return false;
       }
-      private bool ChooseBestMoveMetrics(WeightingFactor wf, ref IStacks stacks, IMetricAlienMoves moveMetrics, IMapItem candidate, ref IMetricAlienMoves candidateMoves)
+      private bool ChooseBestMoveMetrics(WeightingFactor wf, IMapItem candidate, IMetricAlienMoves moveMetrics, ref IStacks stacks, ref IMetricAlienMoves candidateMoves)
       {
          if (0 < moveMetrics.Count)
          {
             IMetricAlienMoves sortedMetrics = moveMetrics.Sort();
-            Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE, "Choose_BestMoveMetrics(): >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> candidate=" + candidate.Name + " candidateMoves=\n" + candidateMoves.ToString() );
-            if( true == Logger.theLogLevel[(int)LogEnum.LE_SHOW_METRIC_ALIEN_MOVE])
+            Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE_CHOOSE, "Choose_BestMoveMetrics(): >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> candidate=" + candidate.Name + " candidateMoves=\n" + candidateMoves.ToString() );
+            if( true == Logger.theLogLevel[(int)LogEnum.LE_SHOW_METRIC_ALIEN_MOVE_CHOOSE])
             {
                foreach (IMetricAlienMove mam in sortedMetrics)
                {
@@ -865,7 +859,7 @@ namespace PleasantvilleGame
                   mam.MovingMapItem.IsMovingThisTurn = true;
                   stacks.Remove(mam.MovingMapItem); // reset stacks to show change
                   stacks.Add(mam.MovingMapItem, mam.TargetTerritory);
-                                       candidateMoves.UpdateMetrics(wf, stacks);
+                  candidateMoves.UpdateMetrics(wf, stacks);
                   IStack? s = stacks.Find(mam.TargetTerritory);
                   if ( null == s )
                   {
@@ -903,16 +897,16 @@ namespace PleasantvilleGame
                      stacks.Add(mam.MovingMapItem, mam.TargetTerritory);
                      candidateMoves.UpdateMetrics(wf, stacks);
                      if (null == s1)
-                        Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE, "Choose_BestMoveMetrics(): rrrrrrrrrrrrrrrrrrrrrrrr " + lastMetric.MovingMapItem.Name + "->" + lastMetric.TargetTerritory.ToString() + "(" + lastMetric.MetricTotal.ToString() + ") WITH " + mam.MovingMapItem.Name + "->" + mam.TargetTerritory.ToString() + "(" + mam.MetricTotal.ToString() + ")  in s0=" + s0.ToString() + "s1=null");
+                        Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE_CHOOSE, "Choose_BestMoveMetrics(): rrrrrrrrrrrrrrrrrrrrrrrr " + lastMetric.MovingMapItem.Name + "->" + lastMetric.TargetTerritory.ToString() + "(" + lastMetric.MetricTotal.ToString() + ") WITH " + mam.MovingMapItem.Name + "->" + mam.TargetTerritory.ToString() + "(" + mam.MetricTotal.ToString() + ")  in s0=" + s0.ToString() + "s1=null");
                      else
-                        Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE, "Choose_BestMoveMetrics(): rrrrrrrrrrrrrrrrrrrrrrrr " + lastMetric.MovingMapItem.Name + "->" + lastMetric.TargetTerritory.ToString() + "(" + lastMetric.MetricTotal.ToString() + ") WITH " + mam.MovingMapItem.Name + "->" + mam.TargetTerritory.ToString() + "(" + mam.MetricTotal.ToString() + ") in s0=" + s0.ToString() + " to s1=" + s1.ToString());
+                        Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE_CHOOSE, "Choose_BestMoveMetrics(): rrrrrrrrrrrrrrrrrrrrrrrr " + lastMetric.MovingMapItem.Name + "->" + lastMetric.TargetTerritory.ToString() + "(" + lastMetric.MetricTotal.ToString() + ") WITH " + mam.MovingMapItem.Name + "->" + mam.TargetTerritory.ToString() + "(" + mam.MetricTotal.ToString() + ") in s0=" + s0.ToString() + " to s1=" + s1.ToString());
                   }
                   else
                   {
                      if (null == s1)
-                        Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE, "Choose_BestMoveMetrics(): iiiiiiiiiiiiiiiiiiiiiiii " + lastMetric.MovingMapItem.Name + "->" + lastMetric.TargetTerritory.ToString() + "(" + lastMetric.MetricTotal.ToString() + ") AND " + mam.MovingMapItem.Name + "->" + mam.TargetTerritory.ToString() + "(" + mam.MetricTotal.ToString() + ") in s0=" + s0.ToString() + "s1=null");
+                        Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE_CHOOSE, "Choose_BestMoveMetrics(): iiiiiiiiiiiiiiiiiiiiiiii " + lastMetric.MovingMapItem.Name + "->" + lastMetric.TargetTerritory.ToString() + "(" + lastMetric.MetricTotal.ToString() + ") AND " + mam.MovingMapItem.Name + "->" + mam.TargetTerritory.ToString() + "(" + mam.MetricTotal.ToString() + ") in s0=" + s0.ToString() + "s1=null");
                      else
-                        Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE, "Choose_BestMoveMetrics(): iiiiiiiiiiiiiiiiiiiiiiii " + lastMetric.MovingMapItem.Name + "->" + lastMetric.TargetTerritory.ToString() + "(" + lastMetric.MetricTotal.ToString() + ") AND " + mam.MovingMapItem.Name + "->" + mam.TargetTerritory.ToString() + "(" + mam.MetricTotal.ToString() + ") s0=" + s0.ToString() + " and s1=" + s1.ToString());
+                        Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE_CHOOSE, "Choose_BestMoveMetrics(): iiiiiiiiiiiiiiiiiiiiiiii " + lastMetric.MovingMapItem.Name + "->" + lastMetric.TargetTerritory.ToString() + "(" + lastMetric.MetricTotal.ToString() + ") AND " + mam.MovingMapItem.Name + "->" + mam.TargetTerritory.ToString() + "(" + mam.MetricTotal.ToString() + ") s0=" + s0.ToString() + " and s1=" + s1.ToString());
                   }
                }
                break; // if make to this point, added the best candidate to the candidatesMove
@@ -969,7 +963,7 @@ namespace PleasantvilleGame
             foreach (IMetricAlienMove moveMetric in moveMetrics) // get a sum value of move metrics - if best value, make that the proposed move metrics
                tempValue += moveMetric.MetricTotal;
             //Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE, "Find_BestMoves(): tempValue=" + tempValue.ToString() + " " + proposedStacks.Compare(previousStacks) );
-            Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE, "Find_BestMoves(): ================================================== m=" + maxValue.ToString() + " t=" + tempValue.ToString());
+            //Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE, "Find_BestMoves(): ================================================== m=" + maxValue.ToString() + " t=" + tempValue.ToString());
             if (maxValue < tempValue)
             {
                bestMoves = moveMetrics.Clone();

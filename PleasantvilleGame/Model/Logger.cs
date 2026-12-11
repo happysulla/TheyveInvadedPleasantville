@@ -87,6 +87,8 @@ namespace PleasantvilleGame
       //-------------
       LE_SHOW_METRIC_ALIEN_MOVE,
       LE_SHOW_METRIC_ALIEN_MOVE_DETAIL,
+      LE_SHOW_METRIC_ALIEN_MOVE_CHOOSE,
+      LE_SHOW_METRIC_ALIEN_MOVE_COMBO,
       //-------------
       LE_TIMER_ELAPED,
       SHOW_SHUFFLE_STACK,
@@ -209,6 +211,9 @@ namespace PleasantvilleGame
          //-------------
          SetOn(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE);
          //SetOn(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE_DETAIL);
+         SetOn(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE_DETAIL);
+         SetOn(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE_CHOOSE);
+         SetOn(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE_COMBO);
          //-------------
          //SetOn(LogEnum.LE_TIMER_ELAPED);
          //SetOn(LogEnum.SHOW_SHUFFLE_STACK);

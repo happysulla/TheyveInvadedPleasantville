@@ -277,19 +277,19 @@ namespace PleasantvilleGame
          }
       }
       //--------------------------------------------
-      static long CombinationCount(int n, int r)
+      static public long CombinationCount(int n, int r)
       {
          if (r < 0 || r > n) return 0;
          return Factorial(n) / (Factorial(r) * Factorial(n - r));
       } // Calculate nCr using factorial formula
-      static long Factorial(int num)
+      static public long Factorial(int num)
       {
          long result = 1;
          for (int i = 2; i <= num; i++)
             result *= i;
          return result;
       }
-      static void GenerateCombinations<T>(List<T> items, int r, List<T> current, int index)
+      static public void GenerateCombinations<T>(List<T> items, int r, List<T> current, int index)
       {
          if (current.Count == r)
          {
@@ -303,7 +303,7 @@ namespace PleasantvilleGame
             current.RemoveAt(current.Count - 1);
          }
       }
-      static double StandardDeviation(IEnumerable<double> values)
+      static public double GetStandardDeviation(IEnumerable<double> values)
       {
          double avg = values.Average();
          double sumOfSquares = values.Sum(v => Math.Pow(v - avg, 2));

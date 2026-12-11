@@ -37,35 +37,6 @@ namespace PleasantvilleGame
          TargetTerritory = targetT;
       }
       //-----------------------------------------------------------
-      public static int GetClosestDistanceMetric(IMapPoint center, ITerritory t)
-      {
-         double xdiff = Math.Abs(center.X - t.CenterPoint.X);
-         double ydiff = Math.Abs(center.Y - t.CenterPoint.Y);
-         int rawDiff = (int)Math.Sqrt(xdiff * xdiff + ydiff * ydiff);
-         // Normalize from 0 to 100
-         // normalizedValue = (value - min(distance)) / ( maxValue - min(distance) ) * 100;
-         // min(distance) = 0
-         // Assume Map Hieght = 950 pixels
-         // Assume Map Width = height * 0.86 = 818
-         // maxDistance(x) = sqrt( (mapWidth)^2 + (mapHeight)^2 ) = 1253
-         int normalized = Math.Min(100, (int)(100.0 * rawDiff / 1200)); // = 100 if distance is larget and 0 if distance is small
-         return 100 - normalized; // 0=>distance is large and 100=>distance is small
-      }
-      public static int GetFarthestDistanceMetric(IMapPoint center, ITerritory t)
-      {
-         double xdiff = Math.Abs(center.X - t.CenterPoint.X);
-         double ydiff = Math.Abs(center.Y - t.CenterPoint.Y);
-         int rawDiff = (int)Math.Sqrt(xdiff * xdiff + ydiff * ydiff);
-         // Normalize from 0 to 100
-         // normalizedValue = (value - min(distance)) / ( maxValue - min(distance) ) * 100;
-         // min(distance) = 0
-         // Assume Map Hieght = 950 pixels
-         // Assume Map Width = height * 0.86 = 818
-         // maxDistance(x) = sqrt( (mapWidth)^2 + (mapHeight)^2 ) = 1253
-         int normalized = Math.Min(100, (int)(100.0 * rawDiff / 1000)); // = 100 if distance is larget and 0 if distance is small
-         return normalized;       // 100=>distance is large and 0=>distance is small
-      }
-      //-----------------------------------------------------------
       public void SetLeavingMetric(IStack? startingStack)
       {
          if (null == startingStack)
@@ -330,7 +301,7 @@ namespace PleasantvilleGame
                      this.MetricTakeover = 29;
                      break;
                   case 1:
-                     this.MetricTakeover = 55;
+                     this.MetricTakeover = 66;
                      break;
                   case 2:
                      this.MetricTakeover = 94; 
@@ -358,17 +329,35 @@ namespace PleasantvilleGame
                }
                break;
          }
-         if (0 < townCount)
-            MetricTakeover -= (50 + Utilities.RandomGenerator.Next(20));
-         if (0 < stunCount)
-            MetricTakeover += (60 + Utilities.RandomGenerator.Next(30));
          int metricWaryCombat = 0;
-         if ( 0 < waryCombat)
+         int metricTownCombat = 0;
+         if (0 < townCount)
+         {
+            int diff = alienCombat - townCombat;
+            if (9 < diff)
+               metricTownCombat = (30 + Utilities.RandomGenerator.Next(10));
+            else if (6 < diff)
+               metricTownCombat = (20 + Utilities.RandomGenerator.Next(15));
+            else if (3 < diff)
+               metricTownCombat = (10 + Utilities.RandomGenerator.Next(20));
+            else if (0 < diff)
+               metricTownCombat = (0 + Utilities.RandomGenerator.Next(25));
+            else if (-1 < diff)
+               metricTownCombat = (-20 + Utilities.RandomGenerator.Next(30));
+            else if (-3 < diff)
+               metricTownCombat = (-40 + Utilities.RandomGenerator.Next(50));
+            else if (-6 < diff)
+               metricTownCombat = (-50 + Utilities.RandomGenerator.Next(60));
+            else if (-9 < diff)
+               metricTownCombat = (-60 + Utilities.RandomGenerator.Next(70));
+            MetricTakeover += metricTownCombat;
+         }
+         else if (0 < waryCombat)
          {
             int diff = alienCombat - waryCombat - townCombat;
             if (9 < diff)
                metricWaryCombat = (90 + Utilities.RandomGenerator.Next(10));
-            else if( 6 < diff )
+            else if (6 < diff)
                metricWaryCombat = (80 + Utilities.RandomGenerator.Next(15));
             else if (3 < diff)
                metricWaryCombat = (60 + Utilities.RandomGenerator.Next(20));
@@ -377,17 +366,20 @@ namespace PleasantvilleGame
             else if (-1 < diff)
                metricWaryCombat = (-20 + Utilities.RandomGenerator.Next(30));
             else if (-3 < diff)
-               metricWaryCombat = (-40 - Utilities.RandomGenerator.Next(50));
+               metricWaryCombat = (-40 + Utilities.RandomGenerator.Next(50));
             else if (-6 < diff)
-               metricWaryCombat = (-50 - Utilities.RandomGenerator.Next(60));
+               metricWaryCombat = (-50 + Utilities.RandomGenerator.Next(60));
             else if (-9 < diff)
-               metricWaryCombat = (-60 - Utilities.RandomGenerator.Next(70));
+               metricWaryCombat = (-60 + Utilities.RandomGenerator.Next(70));
             MetricTakeover += metricWaryCombat;
          }
+         if (0 < stunCount)
+            MetricTakeover += (60 + Utilities.RandomGenerator.Next(30));
          Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE_DETAIL, "\t\t\tttttttttttttttttttttttttttSet_TakeoverMetric(): m=" + MetricTakeover.ToString() + "(" + metricWaryCombat.ToString() + ") MovingMapItem=" + this.MovingMapItem.ToString() + " in " + targetStack.ToString() + " uc=" + uncontrolledCount.ToString() + " ac=" + alienCount.ToString() + " in?=" + isMovingMapItemInStack.ToString());
       }
-      public int SetMetricAlienCenter(IMapPoint center, ITerritory starting, ITerritory ending)
+      public int SetMetricZebulonCenter(CenterPointData cpd, ITerritory starting, ITerritory ending)
       {
+         IMapPoint center = cpd.myCenterPointZebulon;
          double xdiffStart = Math.Abs(center.X - starting.CenterPoint.X);
          double ydiffStart = Math.Abs(center.Y - starting.CenterPoint.Y);
          int rawDiffStart = (int)Math.Sqrt(xdiffStart * xdiffStart + ydiffStart * ydiffStart);
@@ -401,8 +393,25 @@ namespace PleasantvilleGame
          int normalizedDiff = 50 - Math.Min(50, (int)(50 * diff / 300));
          return (normalizedEnd + normalizedDiff);
       }
-      public int SetMetricTownCenter(IMapPoint center, ITerritory starting, ITerritory ending)
+      public int SetMetricAlienCenter(CenterPointData cpd, ITerritory starting, ITerritory ending)
       {
+         IMapPoint center = cpd.myCenterPointAlien;
+         double xdiffStart = Math.Abs(center.X - starting.CenterPoint.X);
+         double ydiffStart = Math.Abs(center.Y - starting.CenterPoint.Y);
+         int rawDiffStart = (int)Math.Sqrt(xdiffStart * xdiffStart + ydiffStart * ydiffStart);
+         //-------------------------------------------------------
+         double xdiffEnd = Math.Abs(center.X - ending.CenterPoint.X);
+         double ydiffEnd = Math.Abs(center.Y - ending.CenterPoint.Y);
+         int rawDiffEnd = (int)Math.Sqrt(xdiffEnd * xdiffEnd + ydiffEnd * ydiffEnd);
+         //-------------------------------------------------------
+         int normalizedEnd = 50 - Math.Min(50, (int)(50 * rawDiffEnd / 500));
+         int diff = Math.Max(0, (rawDiffEnd - rawDiffStart));
+         int normalizedDiff = 50 - Math.Min(50, (int)(50 * diff / 300));
+         return (normalizedEnd + normalizedDiff);
+      }
+      public int SetMetricTownCenter(CenterPointData cpd, ITerritory starting, ITerritory ending)
+      {
+         IMapPoint center = cpd.myCenterPointTown;
          double xdiffStart = Math.Abs(center.X - starting.CenterPoint.X);
          double ydiffStart = Math.Abs(center.Y - starting.CenterPoint.Y);
          int rawDiffStart = (int)Math.Sqrt(xdiffStart * xdiffStart + ydiffStart * ydiffStart);
@@ -427,14 +436,19 @@ namespace PleasantvilleGame
          bool isStunnedInTerritory = false;
          bool isTiedUpInTerritory = false;
          if ( true == MovingMapItem.IsAlienKnown)
+         {
             MetricGuard = 50;
+         }
          else if( true == MovingMapItem.IsAlienUnknown)
+         {
             MetricGuard = 35;
+         }
          else
          {
             MetricGuard = 0;
             return;
          }
+         //--------------------------------------------------
          if (null != currentStack)
          {
             foreach (IMapItem mi in currentStack.MapItems)
@@ -449,8 +463,33 @@ namespace PleasantvilleGame
                   MetricGuard -= 40;
             }
          }
-         int alienCombatInTargetStack = 0;
+         //--------------------------------------------------
          int townCombatInTargetStack = 0;
+         IMapItems withinTargetRangeTownPeoples = new MapItems();
+         foreach (IStack stack in stacks)
+         {
+            foreach (IMapItem mi in stack.MapItems)
+            {
+               if ((true == mi.IsKilled) || (true == mi.IsKnockedout) || (true == mi.IsSurrendered) || (true == mi.IsStunned) || (false == mi.IsControlled))  // Unconscious, dead, or surrendered cannot partipate
+                  continue;
+               if (true == Territory.IsMapItemWithinRange(mi, this.TargetTerritory))
+                  withinTargetRangeTownPeoples.Add(mi);
+            }
+         }
+         withinTargetRangeTownPeoples = withinTargetRangeTownPeoples.SortOnCombat();
+         int maxCount = Math.Min(3, withinTargetRangeTownPeoples.Count);
+         for (int i = 0; i < maxCount; ++i)
+         {
+            IMapItem? townPerson = withinTargetRangeTownPeoples[i];
+            if (null == townPerson)
+            {
+               Logger.Log(LogEnum.LE_ERROR, "SetMetricGuard(): townPerson=null ... should never happen");
+               continue;
+            }
+            townCombatInTargetStack += townPerson.Combat;
+         }
+         //--------------------------------------------------
+         int alienCombatInTargetStack = 0;
          if (null == targetStack)
          {
             MetricGuard = 0;
@@ -507,59 +546,34 @@ namespace PleasantvilleGame
                }
             }
          }
-         if( 0 == alienCombatInTargetStack)
-         {
-            MetricGuard = 0;
-            return;
-         }
-         else
-         {
-            alienCombatInTargetStack += MovingMapItem.Combat;
-         }
-         //-----------------------------
-         IMapItems withinRangeTownPeoples = new MapItems();
-         foreach(IStack stack in stacks)
-         {
-            foreach(IMapItem mi in stack.MapItems)
-            {
-               if ((true == mi.IsKilled) || (true == mi.IsKnockedout) || (true == mi.IsSurrendered) || (true == mi.IsStunned) || (false == mi.IsControlled) )  // Unconscious, dead, or surrendered cannot partipate
-                  continue;
-               if (true == Territory.IsMapItemWithinRange(mi, this.TargetTerritory))
-                  withinRangeTownPeoples.Add(mi);
-            }
-         }
-         withinRangeTownPeoples = withinRangeTownPeoples.SortOnCombat();
-         int maxCount = Math.Min(3, withinRangeTownPeoples.Count);
-         for (int i = 0; i < maxCount; ++i)
-         {
-            IMapItem? townPerson = withinRangeTownPeoples[i];
-            if ( null == townPerson)
-            {
-               Logger.Log(LogEnum.LE_ERROR, "SetMetricGuard(): townPerson=null ... should never happen");
-               continue;
-            }
-            townCombatInTargetStack += townPerson.Combat;
-         }
-         //-----------------------------
-         MetricGuard += (alienCombatInTargetStack - townCombatInTargetStack);
-         MetricGuard = Math.Min(100, MetricGuard);
-         MetricGuard = Math.Max(0, MetricGuard);
          if (true == isStunnedInTerritory)
             MetricGuard += 50;
          if (true == isTiedUpInTerritory)
             MetricGuard += 30;
+         //--------------------------------------------------
+         if (0 < withinTargetRangeTownPeoples.Count)
+         {
+            if (0 == alienCombatInTargetStack)
+               MetricGuard = 0;
+            else
+               alienCombatInTargetStack += MovingMapItem.Combat;
+            MetricGuard += (alienCombatInTargetStack - townCombatInTargetStack);
+            MetricGuard = Math.Min(100, MetricGuard);
+            MetricGuard = Math.Max(0, MetricGuard);
+         }
       }
-      public void SetTotalMetric(WeightingFactor wf, IStacks proposedStacks, IMapPoint centerZebulon, IMapPoint centerAlien, IMapPoint centerControlled)
+      public void SetTotalMetric(WeightingFactor wf, CenterPointData cpd, IStacks proposedStacks)
       {
          Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE_DETAIL, "\t\t#############################################SetTotalMetric(): " + this.MovingMapItem.ToString() + " in " + this.MovingMapItem.TerritoryStarting.ToString() );
+         //-------------------------------------------------------
          IStack? startingStack = proposedStacks.Find(this.MovingMapItem.TerritoryStarting);
          SetLeavingMetric(startingStack);
          IStack? targetStack = proposedStacks.Find(this.TargetTerritory);
          SetObservationMetric(targetStack, proposedStacks);
          SetTakeoverMetric(targetStack);
-         MetricZebulonCenter = SetMetricAlienCenter(centerZebulon, this.MovingMapItem.TerritoryStarting, TargetTerritory);
-         MetricAlienCenter = SetMetricAlienCenter(centerAlien, this.MovingMapItem.TerritoryStarting, TargetTerritory);
-         MetricTownCenter = SetMetricTownCenter(centerControlled, this.MovingMapItem.TerritoryStarting, TargetTerritory);
+         MetricZebulonCenter = SetMetricZebulonCenter(cpd, this.MovingMapItem.TerritoryStarting, TargetTerritory);
+         MetricAlienCenter = SetMetricAlienCenter(cpd, this.MovingMapItem.TerritoryStarting, TargetTerritory);
+         MetricTownCenter = SetMetricTownCenter(cpd, this.MovingMapItem.TerritoryStarting, TargetTerritory);
          SetMetricGuard(startingStack, targetStack, proposedStacks);
          MetricTotal = MetricFixStacking * wf.myFixStacking 
                      + MetricDenyTown * wf.myDenyTown 
@@ -578,7 +592,6 @@ namespace PleasantvilleGame
          SetLeavingMetric(previousStack);
          IStack? proposedStack = proposedStacks.Find(this.TargetTerritory);
          SetObservationMetric(proposedStack, proposedStacks);
-         SetTakeoverMetric(proposedStack);
          SetMetricGuard(previousStack, proposedStack, proposedStacks); 
          MetricTotal = MetricFixStacking * wf.myFixStacking
             + MetricDenyTown * wf.myDenyTown

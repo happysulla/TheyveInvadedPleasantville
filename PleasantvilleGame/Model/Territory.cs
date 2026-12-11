@@ -632,6 +632,35 @@ namespace PleasantvilleGame
          }
          return count;
       }
+      //--------------------------------------------------------------
+      public static int GetClosestDistanceMetric(IMapPoint center, ITerritory t)
+      {
+         double xdiff = Math.Abs(center.X - t.CenterPoint.X);
+         double ydiff = Math.Abs(center.Y - t.CenterPoint.Y);
+         int rawDiff = (int)Math.Sqrt(xdiff * xdiff + ydiff * ydiff);
+         // Normalize from 0 to 100
+         // normalizedValue = (value - min(distance)) / ( maxValue - min(distance) ) * 100;
+         // min(distance) = 0
+         // Assume Map Hieght = 950 pixels
+         // Assume Map Width = height * 0.86 = 818
+         // maxDistance(x) = sqrt( (mapWidth)^2 + (mapHeight)^2 ) = 1253
+         int normalized = Math.Min(100, (int)(100.0 * rawDiff / 1200)); // = 100 if distance is larget and 0 if distance is small
+         return 100 - normalized; // 0=>distance is large and 100=>distance is small
+      }
+      public static int GetFarthestDistanceMetric(IMapPoint center, ITerritory t)
+      {
+         double xdiff = Math.Abs(center.X - t.CenterPoint.X);
+         double ydiff = Math.Abs(center.Y - t.CenterPoint.Y);
+         int rawDiff = (int)Math.Sqrt(xdiff * xdiff + ydiff * ydiff);
+         // Normalize from 0 to 100
+         // normalizedValue = (value - min(distance)) / ( maxValue - min(distance) ) * 100;
+         // min(distance) = 0
+         // Assume Map Hieght = 950 pixels
+         // Assume Map Width = height * 0.86 = 818
+         // maxDistance(x) = sqrt( (mapWidth)^2 + (mapHeight)^2 ) = 1253
+         int normalized = Math.Min(100, (int)(100.0 * rawDiff / 1000)); // = 100 if distance is larget and 0 if distance is small
+         return normalized;       // 100=>distance is large and 0=>distance is small
+      }
       public static IMapPoint GetCenterPointControlled(IStacks stacks)
 		{
 			double xTotal = 0.0;
@@ -671,6 +700,107 @@ namespace PleasantvilleGame
          }
          IMapPoint centerPoint = new MapPoint(xTotal / (double)count, yTotal / (double)count);
          return centerPoint;
+      }
+      public static bool GetCenterPointDataControlled(IStacks stacks, out IMapPoint centerPoint, out double stdDev )
+      {
+         centerPoint = new MapPoint(0, 0);   
+         stdDev = 0.0;
+         double xTotal = 0.0;
+         double yTotal = 0.0;
+         int count = 0;
+         foreach (IStack stack in stacks)
+         {
+            foreach (IMapItem mi in stack.MapItems)
+            {
+               if ((true == mi.IsControlled) && (false == mi.IsStunned) && (false == mi.IsKnockedout))
+               {
+                  count++;
+                  xTotal += mi.TerritoryCurrent.CenterPoint.X;
+                  yTotal += mi.TerritoryCurrent.CenterPoint.Y;
+               }
+            }
+         }
+         if( 0 == count )
+         {
+            Logger.Log(LogEnum.LE_ERROR, "GetCenterPointControlledParameters(): count=0");
+            return false;
+         }
+         double xMean = xTotal / (double)count;
+         double yMean = yTotal / (double)count;
+         centerPoint = new MapPoint(xMean, yMean);
+         //------------------------------------------
+         List<double> distances = new List<double>();
+         foreach (IStack stack in stacks)
+         {
+            foreach (IMapItem mi in stack.MapItems)
+            {
+               if ((true == mi.IsControlled) && (false == mi.IsStunned) && (false == mi.IsKnockedout))
+               {
+                  double xdiff = Math.Abs(mi.TerritoryCurrent.CenterPoint.X - xMean);
+                  double ydiff = Math.Abs(mi.TerritoryCurrent.CenterPoint.Y - yMean);
+                  int distance = (int)Math.Sqrt(xdiff * xdiff + ydiff * ydiff);
+                  distances.Add(distance);
+               }
+            }
+         }
+         if (0 == distances.Count)
+         {
+            Logger.Log(LogEnum.LE_ERROR, "GetCenterPointControlledParameters(): distances.Count=0");
+            return false;
+         }
+         stdDev = Utilities.GetStandardDeviation(distances);
+         return true;
+      }
+      public static bool GetCenterPointDataAlien(IStacks stacks, out IMapPoint centerPoint, out double stdDev)
+      {
+         centerPoint = new MapPoint(0, 0);
+         stdDev = 0.0;
+         double xTotal = 0.0;
+         double yTotal = 0.0;
+         int count = 0;
+         foreach (IStack stack in stacks)
+         {
+            foreach (IMapItem mi in stack.MapItems)
+            {
+               if ((true == mi.IsAlien()) && (false == mi.IsStunned) && (false == mi.IsKnockedout) && (false == mi.IsTiedUp) && (false == mi.IsSurrendered) && ("Zebulon" != mi.Name))
+               {
+                  count++;
+                  xTotal += mi.TerritoryCurrent.CenterPoint.X;
+                  yTotal += mi.TerritoryCurrent.CenterPoint.Y;
+               }
+            }
+         }
+         if (0 == count)
+         {
+            Logger.Log(LogEnum.LE_ERROR, "GetCenterPointAlienParameters(): count=0");
+            return false;
+         }
+         double xMean = xTotal / (double)count;
+         double yMean = yTotal / (double)count;
+         centerPoint = new MapPoint(xMean, yMean);
+
+         //------------------------------------------
+         List<double> distances = new List<double>();
+         foreach (IStack stack in stacks)
+         {
+            foreach (IMapItem mi in stack.MapItems)
+            {
+               if ((true == mi.IsAlien()) && (false == mi.IsStunned) && (false == mi.IsKnockedout) && (false == mi.IsTiedUp) && (false == mi.IsSurrendered) && ("Zebulon" != mi.Name))
+               {
+                  double xdiff = Math.Abs(mi.TerritoryCurrent.CenterPoint.X - xMean);
+                  double ydiff = Math.Abs(mi.TerritoryCurrent.CenterPoint.Y - yMean);
+                  int distance = (int)Math.Sqrt(xdiff * xdiff + ydiff * ydiff);
+                  distances.Add(distance);
+               }
+            }
+         }
+         if (0 == distances.Count)
+         {
+            Logger.Log(LogEnum.LE_ERROR, "GetCenterPointAlienParameters(): distances.Count=0");
+            return false;
+         }
+         stdDev = Utilities.GetStandardDeviation(distances);
+         return true;
       }
       //---------------------------------------------------------------
       private static double DistanceToSegment(Point p, Point a, Point b, out Point closestPoint)

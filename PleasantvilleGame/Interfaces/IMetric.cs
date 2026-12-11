@@ -34,6 +34,62 @@ namespace PleasantvilleGame
       }
    }
    //=================================================================
+   public struct CenterPointData
+   {
+      public bool myIsCtorError = false;
+      public IMapPoint myCenterPointZebulon;
+      public IMapPoint myCenterPointAlien;
+      public IMapPoint myCenterPointTown;
+      public double myStdDevAlien;
+      public double myStdDevTown;
+      public CenterPointData(IStacks stacks)
+      {
+         myCenterPointZebulon = new MapPoint(-1, -1);
+         foreach (IStack stack in stacks)
+         {
+            foreach (IMapItem mi in stack.MapItems)
+            {
+               if ("Zebulon" == mi.Name) 
+               {
+                  myCenterPointZebulon = mi.Location;
+                  break;
+               }
+            }
+            if ((0 <= myCenterPointZebulon.X) || (0 <= myCenterPointZebulon.Y))
+               break;
+         }
+         bool isAlienError = Territory.GetCenterPointDataAlien(stacks, out myCenterPointAlien, out myStdDevAlien);
+         bool isTownError = Territory.GetCenterPointDataAlien(stacks, out myCenterPointTown, out myStdDevTown);
+         //-----------------------------------------------
+         if ((myCenterPointZebulon.X < 0) || (myCenterPointZebulon.Y < 0))
+         {
+            Logger.Log(LogEnum.LE_ERROR, "Create_Moves(): myCenterPointZebulon NOT SET");
+            myIsCtorError = true;
+            return;
+         }
+         if ( false == isAlienError )
+         {
+            Logger.Log(LogEnum.LE_ERROR, "Create_Moves(): isAlienError=true");
+            myIsCtorError = true;
+            return;
+         }
+         if (false == isTownError)
+         {
+            Logger.Log(LogEnum.LE_ERROR, "Create_Moves(): isTownError=true");
+            myIsCtorError = true;
+            return;
+         }
+      }
+      public CenterPointData( IMapPoint cpZebulon, IMapPoint cpAlien, IMapPoint cpTown, double stdDevAlien, double stdDevTown)
+      {
+         myCenterPointZebulon = cpZebulon;
+         myCenterPointAlien = cpAlien;
+         myCenterPointTown = cpTown;
+         myStdDevAlien = stdDevAlien;
+         myStdDevTown = stdDevTown;
+      }
+   }
+   //=================================================================
    public interface IMetricAlienMove
    {
       IMapItem MovingMapItem { get; set; }
@@ -52,10 +108,11 @@ namespace PleasantvilleGame
       void SetObservationMetric(IStack? stack, IStacks stacks);
       void SetLeavingMetric(IStack? stack);
       void SetTakeoverMetric(IStack? stack);
-      int SetMetricAlienCenter(IMapPoint center, ITerritory starting, ITerritory ending);
-      int SetMetricTownCenter(IMapPoint center, ITerritory starting, ITerritory ending);
+      int SetMetricZebulonCenter(CenterPointData cpd, ITerritory starting, ITerritory ending);
+      int SetMetricAlienCenter(CenterPointData cpd, ITerritory starting, ITerritory ending);
+      int SetMetricTownCenter(CenterPointData cpd, ITerritory starting, ITerritory ending);
       void SetMetricGuard(IStack? currentStack, IStack? targetStack, IStacks stacks);
-      void SetTotalMetric(WeightingFactor wf, IStacks proposedStacks, IMapPoint centerZebulon, IMapPoint centerAlien, IMapPoint centerControlled);
+      void SetTotalMetric(WeightingFactor wf, CenterPointData cpd, IStacks proposedStacks);
       void UpdateTotalMetric(WeightingFactor wf, IStacks proposedStacks);
       String ToString(WeightingFactor wf);
    }

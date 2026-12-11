@@ -306,7 +306,13 @@ namespace PleasantvilleGame
             IStacks newStacks = gi.Stacks.Clone();
             PlayerAlienComputerMoveMgr moveMgr = new PlayerAlienComputerMoveMgr();
             WeightingFactor wf = new WeightingFactor();
-            if (false == moveMgr.CreateZebulonGuardMoves(wf, newStacks, ref moves))
+            CenterPointData cpd = new CenterPointData(gi.Stacks);
+            if (true == cpd.myIsCtorError)
+            {
+               Logger.Log(LogEnum.LE_ERROR, "PlayerUnitTest.Command(6): CenterPointData() returned error");
+               return false;
+            }
+            if (false == moveMgr.CreateZebulonGuardMoves(wf, cpd, newStacks, ref moves))
             {
                Logger.Log(LogEnum.LE_ERROR, "PlayerUnitTest.Command():  AddReduceStackingMoves() returned false");
                return false;
@@ -345,7 +351,13 @@ namespace PleasantvilleGame
             IStacks newStacks = gi.Stacks.Clone();
             PlayerAlienComputerMoveMgr moveMgr = new PlayerAlienComputerMoveMgr();
             WeightingFactor wf = new WeightingFactor();
-            if (false == moveMgr.AddReduceStackingMoves(wf, ref newStacks, gi.Zebulon.TerritoryCurrent.CenterPoint, ref moves))
+            CenterPointData cpd = new CenterPointData(gi.Stacks);
+            if (true == cpd.myIsCtorError)
+            {
+               Logger.Log(LogEnum.LE_ERROR, "PlayerUnitTest.Command(5): CenterPointData() returned error");
+               return false;
+            }
+            if (false == moveMgr.AddReduceStackingMoves(wf, cpd, ref newStacks, ref moves))
             {
                Logger.Log(LogEnum.LE_ERROR, "PlayerUnitTest.Command():  AddReduceStackingMoves() returned false");
                return false;
@@ -441,7 +453,13 @@ namespace PleasantvilleGame
             IStacks newStacks = gi.Stacks.Clone();
             PlayerAlienComputerMoveMgr moveMgr = new PlayerAlienComputerMoveMgr();
             WeightingFactor wf = new WeightingFactor();
-            if (false == moveMgr.AddMoveAwayFromControlledMoves(wf, ref newStacks, gi.Zebulon.TerritoryCurrent.CenterPoint, ref moves))
+            CenterPointData cpd = new CenterPointData(gi.Stacks);
+            if (true == cpd.myIsCtorError)
+            {
+               Logger.Log(LogEnum.LE_ERROR, "PlayerUnitTest.Command(6): CenterPointData() returned error");
+               return false;
+            }
+            if (false == moveMgr.AddMoveAwayFromControlledMoves(wf, cpd, ref newStacks, ref moves))
             {
                Logger.Log(LogEnum.LE_ERROR, "PlayerUnitTest.Command():  AddMoveAwayFromControlledMoves() returned false");
                return false;
@@ -472,7 +490,13 @@ namespace PleasantvilleGame
             IStacks newStacks = gi.Stacks.Clone();
             PlayerAlienComputerMoveMgr moveMgr = new PlayerAlienComputerMoveMgr();
             WeightingFactor wf = new WeightingFactor();
-            if (false == moveMgr.AddAlienControlledMoves(wf, ref newStacks, gi.Zebulon.TerritoryCurrent.CenterPoint, ref moves))
+            CenterPointData cpd = new CenterPointData(gi.Stacks);
+            if (true == cpd.myIsCtorError)
+            {
+               Logger.Log(LogEnum.LE_ERROR, "PlayerUnitTest.Command(6): CenterPointData() returned error");
+               return false;
+            }
+            if (false == moveMgr.AddAlienControlledMoves(wf, cpd, ref newStacks, ref moves))
             {
                Logger.Log(LogEnum.LE_ERROR, "PlayerUnitTest.Command():  AddMoveAwayFromControlledMoves() returned false");
                return false;
@@ -506,7 +530,13 @@ namespace PleasantvilleGame
             IStacks newStacks = gi.Stacks.Clone();
             PlayerAlienComputerMoveMgr moveMgr = new PlayerAlienComputerMoveMgr();
             WeightingFactor wf = new WeightingFactor();
-            if (false == moveMgr.AddUncontrolledMoves(wf, ref newStacks, gi.Zebulon.TerritoryCurrent.CenterPoint, ref moves))
+            CenterPointData cpd = new CenterPointData(gi.Stacks);
+            if (true == cpd.myIsCtorError)
+            {
+               Logger.Log(LogEnum.LE_ERROR, "PlayerUnitTest.Command(8): CenterPointData() returned error");
+               return false;
+            }
+            if (false == moveMgr.AddUncontrolledMoves(wf, cpd, ref newStacks, ref moves))
             {
                Logger.Log(LogEnum.LE_ERROR, "PlayerUnitTest.Command():  AddMoveAwayFromControlledMoves() returned false");
                return false;
