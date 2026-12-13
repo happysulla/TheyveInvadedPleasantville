@@ -59,7 +59,7 @@ namespace PleasantvilleGame
                break;
          }
          bool isAlienError = Territory.GetCenterPointDataAlien(stacks, out myCenterPointAlien, out myStdDevAlien);
-         bool isTownError = Territory.GetCenterPointDataAlien(stacks, out myCenterPointTown, out myStdDevTown);
+         bool isTownError = Territory.GetCenterPointDataControlled(stacks, out myCenterPointTown, out myStdDevTown);
          //-----------------------------------------------
          if ((myCenterPointZebulon.X < 0) || (myCenterPointZebulon.Y < 0))
          {

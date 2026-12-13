@@ -1906,18 +1906,37 @@ namespace PleasantvilleGame
             int count = 10;
             while(0 < count--)
             {
-               if (0 == mim.BestPath.Territories.Count) // do not move
+               int territoryCount = mim.BestPath.Territories.Count;
+               if (0 == territoryCount) // do not move
                   break;
                ITerritory t = mim.BestPath.Territories.Last();
                IStack? stack = gi.Stacks.Find(t);
                if (null == stack)
                   break;
                int stackingCount = Territory.GetStackingCount(stack, mim.MapItem);
-               Logger.Log(LogEnum.LE_SHOW_MIM_PATH_REDUCE, "Create_RandomMoves(): sc=" + stackingCount.ToString() + " for mi=" + mim.MapItem.Name + " moving to t=" + t.ToString() + " in s=" + stack.ToString());
                if (3 < stackingCount) // cannot move to this territory because of stacking limits
-                  mim.BestPath.Territories.RemoveAt(mim.BestPath.Territories.Count - 1);
+               {
+                  if(1 < territoryCount)
+                  {
+                     mim.NewTerritory = mim.BestPath.Territories[territoryCount - 2];
+                     mim.BestPath.Territories.RemoveAt(territoryCount - 1);
+                  }
+                  else if (0 < mim.BestPath.Territories.Count)
+                  {
+                     mim.NewTerritory = mim.OldTerritory;
+                     mim.BestPath.Territories.RemoveAt(territoryCount - 1);
+                  }
+                  else
+                  {
+                     Logger.Log(LogEnum.LE_ERROR, "Create_RandomMoves(): invalid state territoryCount=0");
+                     return false;
+                  }
+                  Logger.Log(LogEnum.LE_SHOW_MIM_PATH_REDUCE, "Create_RandomMoves(): sc=" + stackingCount.ToString() + " for mi=" + mim.MapItem.Name + " moving to t=" + t.ToString() + " in s=" + stack.ToString() + " mim=" + mim.ToString());
+               }
                else
+               {
                   break;
+               }
             }
             if( count < 0 )
             {

@@ -72,7 +72,7 @@ namespace PleasantvilleGame
          //    --- Move units away from controlled townsperson
          //-------------------------------------------------------
          //                                        s,  d,  o,  l,  t, zc, ac, tc,  g, zg 
-         WeightingFactor wf = new WeightingFactor(10, 14, 12, 10, 14, 08, 08, 10, 05, 09);
+         WeightingFactor wf = new WeightingFactor(10, 15, 12, 10, 15, 08, 08, 10, 02, 09);
          CenterPointData cpd = new CenterPointData(gi.Stacks);
          if( true == cpd.myIsCtorError)
          {
@@ -937,7 +937,7 @@ namespace PleasantvilleGame
       private IMetricAlienMoves? FindBestMoves(WeightingFactor wf, IStacks previousStacks, List<IMetricAlienMoves> combinations)
       {
          IMetricAlienMoves? bestMoves = null;
-         int maxValue = 0;
+         int maxValue = -1;
          foreach (IMetricAlienMoves moveMetrics in combinations)
          {
             IStacks proposedStacks = previousStacks.Clone();
@@ -946,15 +946,6 @@ namespace PleasantvilleGame
                proposedStacks.Remove(moveMetric.MovingMapItem);
                proposedStacks.Add(moveMetric.MovingMapItem, moveMetric.TargetTerritory);
             }
-            //-------------------------------------
-            bool isOverStackingProblem = false;
-            foreach (IStack stack in proposedStacks)
-            {
-               if (true == IsStackingCountViolation(stack) )
-                 isOverStackingProblem = true;
-            }
-            if (true == isOverStackingProblem)
-               continue;
             //-------------------------------------
             foreach (IMetricAlienMove moveMetric in moveMetrics)  // update metrics for each mapitem based on proposed location
                moveMetric.UpdateTotalMetric(wf, proposedStacks);

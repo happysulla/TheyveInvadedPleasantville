@@ -722,7 +722,7 @@ namespace PleasantvilleGame
          }
          if( 0 == count )
          {
-            Logger.Log(LogEnum.LE_ERROR, "GetCenterPointControlledParameters(): count=0");
+            Logger.Log(LogEnum.LE_ERROR, "GetCenterPointDataControlled(): count=0");
             return false;
          }
          double xMean = xTotal / (double)count;
@@ -743,12 +743,9 @@ namespace PleasantvilleGame
                }
             }
          }
-         if (0 == distances.Count)
-         {
-            Logger.Log(LogEnum.LE_ERROR, "GetCenterPointControlledParameters(): distances.Count=0");
-            return false;
-         }
-         stdDev = Utilities.GetStandardDeviation(distances);
+         if (1 < distances.Count)
+            stdDev = Utilities.GetStandardDeviation(distances);
+         Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE_STD_DEV, "\t\tstdstdstdstdstdstd GetCenterPointDataControlled(): cp=" + centerPoint.ToString() + " sd=" + stdDev.ToString("F2"));
          return true;
       }
       public static bool GetCenterPointDataAlien(IStacks stacks, out IMapPoint centerPoint, out double stdDev)
@@ -794,12 +791,9 @@ namespace PleasantvilleGame
                }
             }
          }
-         if (0 == distances.Count)
-         {
-            Logger.Log(LogEnum.LE_ERROR, "GetCenterPointAlienParameters(): distances.Count=0");
-            return false;
-         }
-         stdDev = Utilities.GetStandardDeviation(distances);
+         if (1 < distances.Count)
+            stdDev = Utilities.GetStandardDeviation(distances);
+         Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE_STD_DEV, "\t\tstdstdstdstdstdstd GetCenterPointDataAlien(): cp=" + centerPoint.ToString() + " sd=" + stdDev.ToString("F2"));
          return true;
       }
       //---------------------------------------------------------------

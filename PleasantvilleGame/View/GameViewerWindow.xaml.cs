@@ -2245,10 +2245,10 @@ namespace PleasantvilleGame
             Canvas.SetTop(img, killed.Location.Y);
          }
          //---------------------------------------------------------------
-         //IMapPoint mpCenterControlled = Territory.GetCenterPointControlled(gi.Stacks); // <cgs> TEST
-         //CreateEllipse(mpCenterControlled, Utilities.theTownControlledBrush);          // <cgs> TEST
-         //IMapPoint mpCenterAlien = Territory.GetCenterPointAlien(gi.Stacks);           // <cgs> TEST
-         //CreateEllipse(mpCenterAlien, Utilities.theAlienControlledBrush);              // <cgs> TEST
+         IMapPoint mpCenterControlled = Territory.GetCenterPointControlled(gi.Stacks); // <cgs> TEST
+         CreateEllipse(mpCenterControlled, Utilities.theTownControlledBrush);          // <cgs> TEST
+         IMapPoint mpCenterAlien = Territory.GetCenterPointAlien(gi.Stacks);           // <cgs> TEST
+         CreateEllipse(mpCenterAlien, Utilities.theAlienControlledBrush);              // <cgs> TEST
          //---------------------------------------------------------------
          Logger.Log(LogEnum.LE_SHOW_STACK_VIEW, "UpdateCanvasMain_MapItems(): " + gi.Stacks.ToString());
          foreach (IStack stack in gi.Stacks)
@@ -4234,11 +4234,11 @@ namespace PleasantvilleGame
             Fill = brush,
             StrokeThickness = 1,
             Stroke = brush,
-            Width = 20,
-            Height = 20
+            Width = 10,
+            Height = 10
          };
-         Canvas.SetLeft(aEllipse, mp.X - 10);
-         Canvas.SetTop(aEllipse, mp.Y - 10);
+         Canvas.SetLeft(aEllipse, mp.X - 5);
+         Canvas.SetTop(aEllipse, mp.Y - 5);
          Canvas.SetZIndex(aEllipse, 10000);
          myCanvasMain.Children.Add(aEllipse);
       }
