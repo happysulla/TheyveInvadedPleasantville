@@ -1914,6 +1914,7 @@ namespace PleasantvilleGame
                if (null == stack)
                   break;
                int stackingCount = Territory.GetStackingCount(stack, mim.MapItem);
+               Logger.Log(LogEnum.LE_SHOW_MIM_PATH_REDUCE, "Create_RandomMoves(): BEFORE sc=" + stackingCount.ToString() + " for mi=" + mim.MapItem.Name + " moving to t=" + t.ToString() + " in s=" + stack.ToString() + " mim=" + mim.ToString());
                if (3 < stackingCount) // cannot move to this territory because of stacking limits
                {
                   if(1 < territoryCount)
@@ -1931,7 +1932,7 @@ namespace PleasantvilleGame
                      Logger.Log(LogEnum.LE_ERROR, "Create_RandomMoves(): invalid state territoryCount=0");
                      return false;
                   }
-                  Logger.Log(LogEnum.LE_SHOW_MIM_PATH_REDUCE, "Create_RandomMoves(): sc=" + stackingCount.ToString() + " for mi=" + mim.MapItem.Name + " moving to t=" + t.ToString() + " in s=" + stack.ToString() + " mim=" + mim.ToString());
+                  Logger.Log(LogEnum.LE_SHOW_MIM_PATH_REDUCE, "Create_RandomMoves(): AFTER for mi=" + mim.MapItem.Name + " moving to t=" + t.ToString() + " in s=" + stack.ToString() + " mim=" + mim.ToString());
                }
                else
                {
@@ -3027,15 +3028,31 @@ namespace PleasantvilleGame
                if (false == CheckForIterogations(gi, ref action))
                {
                   returnStatus = "CheckFor_Iterogations() returned false";
-                  Logger.Log(LogEnum.LE_ERROR, "GameStateIterrogations.PerformAction(InterrogationsGuess): " + returnStatus);
+                  Logger.Log(LogEnum.LE_ERROR, "GameStateIterrogations.PerformAction(Interrogations_Guess): " + returnStatus);
                }
                break;
             case GameAction.InterrogationsSelect:
                break;
             case GameAction.InterrogationsPerform:
-               foreach(IMapItem mi in gi.SelectedMapItems)
-                  mi.IsInterrogated = true;
-               gi.NumTownGuessesForZebulonLocation = 4;
+               if( 1 != gi.SelectedMapItems.Count)
+               {
+                  returnStatus = "invalid state: 1 != gi.SelectedMapItems.Count";
+                  Logger.Log(LogEnum.LE_ERROR, "GameStateIterrogations.PerformAction(Interrogations_Perform): " + returnStatus);
+               }
+               else
+               {
+                  IMapItem? mi = gi.SelectedMapItems[0];
+                  if( null == mi )
+                  {
+                     returnStatus = "mi=null";
+                     Logger.Log(LogEnum.LE_ERROR, "GameStateIterrogations.PerformAction(Interrogations_Perform): " + returnStatus);
+                  }
+                  else
+                  {
+                     mi.IsInterrogated = true;
+                     gi.NumTownGuessesForZebulonLocation = 4;
+                  }
+               }
                break;
             case GameAction.InterrogationsGuess:
                if (null == gi.SelectedTerritory)
@@ -3069,7 +3086,7 @@ namespace PleasantvilleGame
                if (false == CheckForIterogations(gi, ref action))
                {
                   returnStatus = "CheckFor_Iterogations() returned false";
-                  Logger.Log(LogEnum.LE_ERROR, "GameStateIterrogations.PerformAction(InterrogationsGuess): " + returnStatus);
+                  Logger.Log(LogEnum.LE_ERROR, "GameStateIterrogations.PerformAction(Interrogations_Guess): " + returnStatus);
                }
                break;
             case GameAction.SkipTerritory:

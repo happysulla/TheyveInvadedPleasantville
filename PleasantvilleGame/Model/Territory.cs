@@ -595,7 +595,7 @@ namespace PleasantvilleGame
                if ( ("Zebulon" != mi.Name) && (false == mi.IsTiedUp))
                   ++count;
             }
-            else if ( (true == movingMi.IsAlienUnknown) && ((true == isUncontrolledMiInStack) ||(true == mi.IsAlienUnknown)) )
+            else if ( (true == movingMi.IsAlienUnknown) && ((true == isUncontrolledMiInStack) || (true == mi.IsAlienUnknown)) )
             {
                if (("Zebulon" != mi.Name) && (false == mi.IsTiedUp))
                   ++count;
@@ -701,9 +701,10 @@ namespace PleasantvilleGame
          IMapPoint centerPoint = new MapPoint(xTotal / (double)count, yTotal / (double)count);
          return centerPoint;
       }
-      public static bool GetCenterPointDataControlled(IStacks stacks, out IMapPoint centerPoint, out double stdDev )
+      public static bool GetCenterPointDataTown(IStacks stacks, out IMapPoint centerPoint, out double avg, out double stdDev )
       {
-         centerPoint = new MapPoint(0, 0);   
+         centerPoint = new MapPoint(0, 0);
+         avg = 0.0;
          stdDev = 0.0;
          double xTotal = 0.0;
          double yTotal = 0.0;
@@ -722,7 +723,7 @@ namespace PleasantvilleGame
          }
          if( 0 == count )
          {
-            Logger.Log(LogEnum.LE_ERROR, "GetCenterPointDataControlled(): count=0");
+            Logger.Log(LogEnum.LE_ERROR, "Get_CenterPointDataTown(): count=0");
             return false;
          }
          double xMean = xTotal / (double)count;
@@ -743,14 +744,20 @@ namespace PleasantvilleGame
                }
             }
          }
-         if (1 < distances.Count)
-            stdDev = Utilities.GetStandardDeviation(distances);
-         Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE_STD_DEV, "\t\tstdstdstdstdstdstd GetCenterPointDataControlled(): cp=" + centerPoint.ToString() + " sd=" + stdDev.ToString("F2"));
+         avg = distances.Average();
+         if (2 < distances.Count)
+         {
+                     double avg1 = avg;
+            double sumOfSquares = distances.Sum(v => Math.Pow(v - avg1, 2));
+            stdDev = Math.Sqrt(sumOfSquares / (distances.Count() - 1)); // Sample SD
+         }
+         Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE_STD_DEV, "Get_CenterPointDataTown(): cp=" + centerPoint.ToString() + " avg=" + avg.ToString("F2") + " std=" + stdDev.ToString("F2"));
          return true;
       }
-      public static bool GetCenterPointDataAlien(IStacks stacks, out IMapPoint centerPoint, out double stdDev)
+      public static bool GetCenterPointDataAlien(IStacks stacks, out IMapPoint centerPoint, out double avg, out double stdDev)
       {
          centerPoint = new MapPoint(0, 0);
+         avg = 0.0;
          stdDev = 0.0;
          double xTotal = 0.0;
          double yTotal = 0.0;
@@ -769,7 +776,7 @@ namespace PleasantvilleGame
          }
          if (0 == count)
          {
-            Logger.Log(LogEnum.LE_ERROR, "GetCenterPointAlienParameters(): count=0");
+            Logger.Log(LogEnum.LE_ERROR, "Get_CenterPointDataAlien(): count=0");
             return false;
          }
          double xMean = xTotal / (double)count;
@@ -791,9 +798,14 @@ namespace PleasantvilleGame
                }
             }
          }
-         if (1 < distances.Count)
-            stdDev = Utilities.GetStandardDeviation(distances);
-         Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE_STD_DEV, "\t\tstdstdstdstdstdstd GetCenterPointDataAlien(): cp=" + centerPoint.ToString() + " sd=" + stdDev.ToString("F2"));
+         avg = distances.Average();
+         if (2 < distances.Count)
+         {
+            double avg1 = avg;
+            double sumOfSquares = distances.Sum(v => Math.Pow(v - avg1, 2));
+            stdDev = Math.Sqrt(sumOfSquares / (distances.Count() - 1)); // Sample SD
+         }
+         Logger.Log(LogEnum.LE_SHOW_METRIC_ALIEN_MOVE_STD_DEV, "Get_CenterPointDataAlien(): cp=" + centerPoint.ToString() + " avg=" + avg.ToString("F2") + " std=" + stdDev.ToString("F2"));
          return true;
       }
       //---------------------------------------------------------------

@@ -2250,7 +2250,7 @@ namespace PleasantvilleGame
          IMapPoint mpCenterAlien = Territory.GetCenterPointAlien(gi.Stacks);           // <cgs> TEST
          CreateEllipse(mpCenterAlien, Utilities.theAlienControlledBrush);              // <cgs> TEST
          //---------------------------------------------------------------
-         Logger.Log(LogEnum.LE_SHOW_STACK_VIEW, "UpdateCanvasMain_MapItems(): " + gi.Stacks.ToString());
+         Logger.Log(LogEnum.LE_SHOW_STACK_VIEW, "Update_CanvasMain(): " + gi.Stacks.ToString());
          foreach (IStack stack in gi.Stacks)
          {
             ITerritory t = stack.Territory;
@@ -2260,7 +2260,7 @@ namespace PleasantvilleGame
                double offset = (count * 3.0) + (mi.Zoom * Utilities.theMapItemOffset);
                if (null == mi)
                {
-                  Logger.Log(LogEnum.LE_ERROR, "UpdateCanvasMain_MapItems(): mi=null");
+                  Logger.Log(LogEnum.LE_ERROR, "Update_CanvasMain(): mi=null");
                   return false;
                }
                //if (("Zebulon" == mi.Name) && (false == gi.Zebulon.IsAlienKnown))            // <cgs> - TEST 
@@ -2275,7 +2275,7 @@ namespace PleasantvilleGame
                   MapItem.SetButtonContent(b, mi); // This sets the image as the button's content
                   b.BeginAnimation(Canvas.LeftProperty, null); // end animation offset
                   b.BeginAnimation(Canvas.TopProperty, null);  // end animation offset
-                  Logger.Log(LogEnum.LE_SHOW_STACK_VIEW, "UpdateCanvasMain_MapItems(): Updating mi=" + mi.Name + " X=" + mi.Location.X.ToString("F2") + " Y=" + mi.Location.Y.ToString("F2"));
+                  Logger.Log(LogEnum.LE_SHOW_STACK_VIEW, "Update_CanvasMain(): Updating mi=" + mi.Name + " X=" + mi.Location.X.ToString("F2") + " Y=" + mi.Location.Y.ToString("F2"));
                   if (true == stack.IsStacked)
                   {
                      mi.Location.X = t.CenterPoint.X - offset;
@@ -2287,7 +2287,7 @@ namespace PleasantvilleGame
                }
                else
                {
-                  Logger.Log(LogEnum.LE_SHOW_STACK_ADD, "UpdateCanvasMain_MapItems(): Adding Button for mi=" + mi.Name + " X=" + mi.Location.X.ToString("F2") + " Y=" + mi.Location.Y.ToString("F2") + " in stack@" + stack.ToString());
+                  Logger.Log(LogEnum.LE_SHOW_STACK_ADD, "Update_CanvasMain(): Adding Button for mi=" + mi.Name + " X=" + mi.Location.X.ToString("F2") + " Y=" + mi.Location.Y.ToString("F2") + " in stack@" + stack.ToString());
                   System.Windows.Controls.Button newButton = new Button { Name = mi.Name, Width = Utilities.theMapItemSize, Height = Utilities.theMapItemSize, BorderThickness = new Thickness(1), Background = new SolidColorBrush(Colors.Transparent), Foreground = new SolidColorBrush(Colors.Transparent) };
                   MapItem.SetButtonContent(newButton, mi); // This sets the image as the button's content
                   myButtons.Add(newButton);
@@ -2317,7 +2317,7 @@ namespace PleasantvilleGame
                count++;
             }
          }
-         Logger.Log(LogEnum.LE_SHOW_STACK_VIEW, "UpdateCanvasMain_MapItems(): stacks=" + gi.Stacks.ToString());
+         Logger.Log(LogEnum.LE_SHOW_STACK_VIEW, "Update_CanvasMain(): stacks=" + gi.Stacks.ToString());
          return true;
       }
       private void UpdateCanvasMainClear(List<Button> buttons, IStacks stacks)
@@ -2697,6 +2697,24 @@ namespace PleasantvilleGame
       //-------------END GAME HELPER FUNCTIONS---------------------------------
       private bool UpdateCanvasShowFeats()
       {
+         GameFeat featChange;
+         Logger.Log(LogEnum.LE_VIEW_SHOW_FEATS, "UpdateCanvas_ShowFeats(): Feats=" + GameEngine.theInGameFeats.ToString() + " \nSFeats=" + GameEngine.theStartingFeats.ToString());
+         if (false == GameEngine.theInGameFeats.GetFeatChange(GameEngine.theStartingFeats, out featChange)) // Update_CanvasShowFeats()
+         {
+            Logger.Log(LogEnum.LE_ERROR, "Update_CanvasShowFeats(): Get_FeatChange() returned false");
+            return false;
+         }
+         if (true == String.IsNullOrEmpty(featChange.Key))
+            return true;
+         Logger.Log(LogEnum.LE_VIEW_SHOW_FEATS, "UpdateCanvas_ShowFeats(): Change=" + featChange.ToString());
+         //------------------------------------
+         foreach (Polygon polygon in myPolygons)
+         {
+            polygon.Stroke = Utilities.theBrushRegionClear;
+            polygon.StrokeThickness = 1;
+            polygon.StrokeDashArray = null;
+            polygon.Fill = Utilities.theBrushRegionClear;
+         }
          List<UIElement> elements = new List<UIElement>();
          foreach (UIElement ui in myCanvasMain.Children)
          {
@@ -2706,8 +2724,6 @@ namespace PleasantvilleGame
                   continue;
                elements.Add(ui);
             }
-            if (ui is Polygon polygon)
-               elements.Add(ui);
             if (ui is TextBlock tb)
                elements.Add(ui);
             if (ui is Label label)
@@ -2724,20 +2740,6 @@ namespace PleasantvilleGame
          myCanvasMain.LayoutTransform = new ScaleTransform(1.0, 1.0);
          double centerX = myCanvasMain.ActualWidth * 0.5;
          double centerY = myCanvasMain.ActualHeight * 0.5;
-         //------------------------------------
-         GameFeat featChange;
-         Logger.Log(LogEnum.LE_VIEW_SHOW_FEATS, "UpdateCanvas_ShowFeats(): Feats=" + GameEngine.theInGameFeats.ToString() + " \nSFeats=" + GameEngine.theStartingFeats.ToString());
-         if (false == GameEngine.theInGameFeats.GetFeatChange(GameEngine.theStartingFeats, out featChange)) // Update_CanvasShowFeats()
-         {
-            Logger.Log(LogEnum.LE_ERROR, "Update_CanvasShowFeats(): Get_FeatChange() returned false");
-            return false;
-         }
-         if (true == String.IsNullOrEmpty(featChange.Key))
-         {
-            Logger.Log(LogEnum.LE_ERROR, "Update_CanvasShowFeats(): featChange=empty");
-            return false;
-         }
-         Logger.Log(LogEnum.LE_VIEW_SHOW_FEATS, "UpdateCanvas_ShowFeats(): Change=" + featChange.ToString());
          //------------------------------------
          double sizeOfImage = Math.Min(myCanvasMain.ActualHeight, myCanvasMain.ActualWidth);
          BitmapImage bmi1 = new BitmapImage();

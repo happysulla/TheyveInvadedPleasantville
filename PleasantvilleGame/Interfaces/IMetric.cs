@@ -40,8 +40,10 @@ namespace PleasantvilleGame
       public IMapPoint myCenterPointZebulon;
       public IMapPoint myCenterPointAlien;
       public IMapPoint myCenterPointTown;
-      public double myStdDevAlien;
-      public double myStdDevTown;
+      public double myAvgDistanceAlien;
+      public double myAvgDistanceTown;
+      public double myStdDevDistanceAlien;
+      public double myStdDevDistanceTown;
       public CenterPointData(IStacks stacks)
       {
          myCenterPointZebulon = new MapPoint(-1, -1);
@@ -58,8 +60,8 @@ namespace PleasantvilleGame
             if ((0 <= myCenterPointZebulon.X) || (0 <= myCenterPointZebulon.Y))
                break;
          }
-         bool isAlienError = Territory.GetCenterPointDataAlien(stacks, out myCenterPointAlien, out myStdDevAlien);
-         bool isTownError = Territory.GetCenterPointDataControlled(stacks, out myCenterPointTown, out myStdDevTown);
+         bool isAlienError = Territory.GetCenterPointDataAlien(stacks, out myCenterPointAlien, out myAvgDistanceAlien, out myStdDevDistanceAlien);
+         bool isTownError = Territory.GetCenterPointDataTown(stacks, out myCenterPointTown, out myAvgDistanceTown, out myStdDevDistanceTown);
          //-----------------------------------------------
          if ((myCenterPointZebulon.X < 0) || (myCenterPointZebulon.Y < 0))
          {
@@ -79,14 +81,6 @@ namespace PleasantvilleGame
             myIsCtorError = true;
             return;
          }
-      }
-      public CenterPointData( IMapPoint cpZebulon, IMapPoint cpAlien, IMapPoint cpTown, double stdDevAlien, double stdDevTown)
-      {
-         myCenterPointZebulon = cpZebulon;
-         myCenterPointAlien = cpAlien;
-         myCenterPointTown = cpTown;
-         myStdDevAlien = stdDevAlien;
-         myStdDevTown = stdDevTown;
       }
    }
    //=================================================================

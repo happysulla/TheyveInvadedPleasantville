@@ -415,11 +415,19 @@ namespace PleasantvilleGame
          double xdiffEnd = Math.Abs(center.X - ending.CenterPoint.X);
          double ydiffEnd = Math.Abs(center.Y - ending.CenterPoint.Y);
          int rawDiffEnd = (int)Math.Sqrt(xdiffEnd * xdiffEnd + ydiffEnd * ydiffEnd);
-         int normalizedEnd = 50 - Math.Min(50, (int)(50 * rawDiffEnd / 500));
          //-------------------------------------------------------
-         int diff = Math.Max(0, (rawDiffEnd - rawDiffStart));
+         int diff = Math.Max(-300, (rawDiffEnd - rawDiffStart));
          int normalizedDiff = 50 - Math.Min(50, (int)(50 * diff / 300));
-         return (normalizedEnd + normalizedDiff);
+         //-------------------------------------------------------
+         int normalizedEnd = 50 - Math.Min(50, (int)(50 * rawDiffEnd / 300));
+         //-------------------------------------------------------
+         int metric = normalizedEnd + normalizedDiff;
+         if (100 < cpd.myAvgDistanceAlien)
+            metric -= ((int)cpd.myAvgDistanceAlien - 100);
+         if (100 < cpd.myStdDevDistanceAlien)
+            metric -= ((int)cpd.myStdDevDistanceAlien - 100);
+         int returnVal = Math.Max(-20, metric);
+         return returnVal;
       }
       public int SetMetricTownCenter(CenterPointData cpd, ITerritory starting, ITerritory ending)
       {
@@ -431,11 +439,18 @@ namespace PleasantvilleGame
          double xdiffEnd = Math.Abs(center.X - ending.CenterPoint.X);
          double ydiffEnd = Math.Abs(center.Y - ending.CenterPoint.Y);
          int rawDiffEnd = (int)Math.Sqrt(xdiffEnd * xdiffEnd + ydiffEnd * ydiffEnd);
-         int normalizedEnd = Math.Min(30, (int)(30 * rawDiffEnd / 500));
+         int normalizedEnd = Math.Min(30, (int)(30 * rawDiffEnd / 300));
          //-------------------------------------------------------
-         int diff = Math.Max(0, (rawDiffEnd - rawDiffStart));
-         int normalizedDiff = Math.Min( 70, (int)(70 * diff / 300));
-         return (normalizedEnd + normalizedDiff);
+         int diff = Math.Max(-300, (rawDiffEnd-rawDiffStart));
+         int normalizedDiff = Math.Min(70, (int)(70 * diff / 300));
+         //-------------------------------------------------------
+         int metric = normalizedEnd + normalizedDiff;
+         if (100 < cpd.myAvgDistanceTown)
+            metric -= ((int)cpd.myAvgDistanceTown - 100);
+         if (100 < cpd.myStdDevDistanceTown)
+            metric -= ((int)cpd.myStdDevDistanceTown - 100);
+         int returnVal = Math.Max(-20, metric);
+         return returnVal;
       }
       public void SetMetricGuard(IStack? currentStack, IStack? targetStack, IStacks stacks)
       {

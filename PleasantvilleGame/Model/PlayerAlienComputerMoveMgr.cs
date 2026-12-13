@@ -380,11 +380,13 @@ namespace PleasantvilleGame
                   int closeMapItemStackCount = Territory.GetStackingCount(closeMapItemStack, candidate);
                   if ((MAX_STACKING_COUNT < candidateStackCount) && (MAX_STACKING_COUNT < closeMapItemStackCount))  // cannot move either map item or would violate stacking problems
                      continue;
+                  Logger.Log(LogEnum.LE_SHOW_MIM_PATH_REDUCE, "Add_AlienControlledMoves(): sc=" + candidateStackCount.ToString() + " for candidate=" + candidate.Name + " sc=" + closeMapItemStackCount.ToString() + " for mi=" + closeMapItem.ToString());
                   //------------------------------------------
                   IMetricAlienMove mamCandidateMove = new MetricAlienMove(candidate, closeMapItem.TerritoryCurrent);
                   IMetricAlienMove mamCloseItemMove = new MetricAlienMove(closeMapItem, candidate.TerritoryCurrent);
                   bool isCandidateWithinRange = Territory.IsMapItemWithinRange(candidate, closeMapItem.TerritoryCurrent);
                   bool isCloseMapItemWithinRange = Territory.IsMapItemWithinRange(closeMapItem, candidate.TerritoryCurrent);
+
                   //------------------------------------------
                   if ((closeMapItemStackCount <= MAX_STACKING_COUNT) && (false == candidate.IsMovingThisTurn) && (true == isCandidateWithinRange) && (false == closeMapItem.IsWary) && (false == closeMapItem.IsStunned))
                      mamCandidateMove.SetTotalMetric(wf, cpd, proposedStacks);
@@ -492,6 +494,7 @@ namespace PleasantvilleGame
                   int closeMapItemStackCount = Territory.GetStackingCount(closeMapItemStack, candidate);
                   if ((MAX_STACKING_COUNT < candidateStackCount) && (MAX_STACKING_COUNT < closeMapItemStackCount))  // cannot move either map item or would violate stacking problems
                      continue;
+                  Logger.Log(LogEnum.LE_SHOW_MIM_PATH_REDUCE, "Add_UncontrolledMoves(): sc=" + candidateStackCount.ToString() + " for candidate=" + candidate.Name + " sc=" + closeMapItemStackCount.ToString() + " for mi=" + closeMapItem.ToString());
                   //------------------------------------------
                   IMetricAlienMove mamCandidateMove = new MetricAlienMove(candidate, closeMapItem.TerritoryCurrent);
                   IMetricAlienMove mamCloseItemMove = new MetricAlienMove(closeMapItem, candidate.TerritoryCurrent);
@@ -946,6 +949,21 @@ namespace PleasantvilleGame
                proposedStacks.Remove(moveMetric.MovingMapItem);
                proposedStacks.Add(moveMetric.MovingMapItem, moveMetric.TargetTerritory);
             }
+            //-------------------------------------
+            bool isOverstack = false;
+            foreach(IMetricAlienMove mam in moveMetrics)
+            {
+               IStack? stack = proposedStacks.Find(mam.TargetTerritory);
+               if( null == stack )
+               {
+                  Logger.Log(LogEnum.LE_ERROR, "Find_BestMoves(): stack=null for mam=" + mam.ToString() + " in stacks=" + proposedStacks.ToString());
+                  return null;
+               }
+               if( MAX_STACKING_COUNT < Territory.GetStackingCount(stack,mam.MovingMapItem))
+                  isOverstack = true;
+            }
+            if (true == isOverstack)
+               continue;
             //-------------------------------------
             foreach (IMetricAlienMove moveMetric in moveMetrics)  // update metrics for each mapitem based on proposed location
                moveMetric.UpdateTotalMetric(wf, proposedStacks);
