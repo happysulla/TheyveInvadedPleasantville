@@ -482,7 +482,7 @@ namespace PleasantvilleGame
                closeMapItems = closeMapItems.Shuffle();
                foreach (IMapItem closeMapItem in closeMapItems)
                {
-                  if ((true == closeMapItem.IsSurrendered) || (true == closeMapItem.IsKnockedout) || (true == closeMapItem.IsTiedUp) || (true == closeMapItem.IsKilled) || ("Zebulon" == closeMapItem.Name) || (true == closeMapItem.IsStunned) || (true == closeMapItem.IsWary) || (true == closeMapItem.IsControlled))
+                  if ((true == closeMapItem.IsSurrendered) || (true == closeMapItem.IsKilled) || ("Zebulon" == closeMapItem.Name) || (true == closeMapItem.IsControlled))
                      continue;
                   if ((true == closeMapItem.IsMovingThisTurn) && (true == candidate.IsMovingThisTurn))
                      continue;
@@ -501,10 +501,10 @@ namespace PleasantvilleGame
                   bool isCandidateWithinRange = Territory.IsMapItemWithinRange(candidate, closeMapItem.TerritoryCurrent);
                   bool isCloseMapItemWithinRange = Territory.IsMapItemWithinRange(closeMapItem, candidate.TerritoryCurrent);
                   //------------------------------------------
-                  if ((closeMapItemStackCount <= MAX_STACKING_COUNT) && (false == candidate.IsMovingThisTurn) && (true == isCandidateWithinRange))
+                  if ((closeMapItemStackCount <= MAX_STACKING_COUNT) && (false == candidate.IsMovingThisTurn) && (true == isCandidateWithinRange) )
                      mamCandidateMove.SetTotalMetric(wf, cpd, proposedStacks);
                   //------------------------------------------
-                  if ((candidateStackCount <= MAX_STACKING_COUNT) && (false == closeMapItem.IsMovingThisTurn) && (true == isCloseMapItemWithinRange))
+                  if ((candidateStackCount <= MAX_STACKING_COUNT) && (false == closeMapItem.IsMovingThisTurn) && (true == isCloseMapItemWithinRange) && (false == closeMapItem.IsKnockedout) && (false == closeMapItem.IsTiedUp) && (false == closeMapItem.IsWary) && (false == closeMapItem.IsStunned))
                      mamCloseItemMove.SetTotalMetric(wf,cpd, proposedStacks);
                   //------------------------------------------
                   if (0 == mamCloseItemMove.MetricTotal && 0 == mamCandidateMove.MetricTotal)

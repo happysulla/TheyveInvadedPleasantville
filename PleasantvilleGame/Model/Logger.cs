@@ -177,7 +177,7 @@ namespace PleasantvilleGame
          //SetOn(LogEnum.LE_SHOW_MIM_ADD);
          //SetOn(LogEnum.LE_SHOW_MIM_CLEAR);
          //SetOn(LogEnum.LE_SHOW_MIM_BEST_PATH);
-         SetOn(LogEnum.LE_SHOW_MIM_PATH_REDUCE);
+         //SetOn(LogEnum.LE_SHOW_MIM_PATH_REDUCE);
          //-------------
          SetOn(LogEnum.LE_SHOW_UNCONTROLLED);
          SetOn(LogEnum.LE_SHOW_CONTROLLED);
