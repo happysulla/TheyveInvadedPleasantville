@@ -81,5 +81,9 @@ namespace PleasantvilleGame
          }
          return true;
       }
+      public bool InitiateCombat(IGameInstance gi)
+      {
+         return true; // manually click on territories to fight
+      }
    }
 }

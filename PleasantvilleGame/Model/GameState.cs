@@ -134,6 +134,7 @@ namespace PleasantvilleGame
          gi.NumTownGuessesForZebulonLocation = 0;
          gi.RandomMoves.Clear();
          gi.MapItemCombat.Clear();
+         gi.MapItemCombats.Clear();
          gi.Takeovers.Clear();
          Logger.Log(LogEnum.LE_SHOW_MIM_CLEAR, "Reset_Phase()");
          gi.MapItemMoves.Clear();
@@ -446,26 +447,34 @@ namespace PleasantvilleGame
          gi.SelectedMapItems.Clear();
          gi.SelectedTerritories.Clear();
          action = GameAction.Error;
-         foreach (Stack stack in gi.Stacks)
+         foreach (IStack stack in gi.Stacks)
          {
             IMapItems controlledPeps = new MapItems();
             IMapItems uncontrolledPeps = new MapItems();
-            IMapItems knownAliens = new MapItems();
-            IMapItems unknownAliens = new MapItems();
+            IMapItems aliens = new MapItems();
+            IMapItems waryPeps = new MapItems();
             foreach (MapItem mi in stack.MapItems)
             {
-               if ((true == mi.IsCombatThisTurn) || (true == mi.IsKilled) || (true == mi.IsKnockedout) || (true == mi.IsStunned) || (true == mi.IsTiedUp) || (("Zebulon" == mi.Name) && (false==mi.IsAlienKnown)) )
+               if ((true == mi.IsCombatThisTurn) || (true == mi.IsKilled) || (true == mi.IsKnockedout) || (true == mi.IsTiedUp) || (true == mi.IsStunned) || (("Zebulon" == mi.Name) && (false==mi.IsAlienKnown)) )
                   continue;
                if (true == mi.IsControlled)
+               {
                   controlledPeps.Add(mi);
-               else if (true == mi.IsAlienKnown)
-                  knownAliens.Add(mi);
-               else if (true == mi.IsAlienUnknown)
-                  unknownAliens.Add(mi);
+               }
+               else if ((true == mi.IsAlienKnown) || (true == mi.IsAlienUnknown) )
+               {
+                  aliens.Add(mi);
+               }
                else
+               {
                   uncontrolledPeps.Add(mi); 
+                  if (true == mi.IsWary) // alien can attack wary people
+                     waryPeps.Add(mi);
+               }
             }
-            if ((0 < controlledPeps.Count) && ((0 < uncontrolledPeps.Count) || (0 < knownAliens.Count) || (0 < unknownAliens.Count)))
+            if (    ((0 < controlledPeps.Count) && ((0 < uncontrolledPeps.Count) || (0 < aliens.Count) ) )
+                 || ((0 < waryPeps.Count)       && (0 < aliens.Count) )
+               )
             {
                if (GamePhase.Combats != gi.GamePhase)
                {
@@ -475,30 +484,21 @@ namespace PleasantvilleGame
                      return false;
                   }
                }
-               //---------------------------------------
-               GameFeat changedFeat1;
-               Logger.Log(LogEnum.LE_VIEW_SHOW_FEATS, "CheckFor_Combats():\n  Feats=" + GameEngine.theInGameFeats.ToString() + " \n SFeats=" + GameEngine.theStartingFeats.ToString());
-               if (false == GameEngine.theInGameFeats.GetFeatChange(GameEngine.theStartingFeats, out changedFeat1)) // CheckFor_Combats()
+               Logger.Log(LogEnum.LE_SHOW_COMBATS, "CheckFor_Combats(): Adding t=" + stack.Territory.ToString() + " c=" + controlledPeps.Count.ToString() + " u=" + uncontrolledPeps.Count.ToString() + " a=" + aliens.Count.ToString() );
+               gi.SelectedTerritories.Add(stack.Territory); // make this a flashing region to select
+               if (false == gi.PlayerAlien.CheckForCombat(gi, stack))
                {
-                  Logger.Log(LogEnum.LE_ERROR, "CheckFor_Combats(): GameEngine.theInGameFeats.GetFeat_Change() returned false");
+                  Logger.Log(LogEnum.LE_ERROR, "CheckFor_Combats(): Initiate_Combat() returned error");
                   return false;
                }
-               if (false == String.IsNullOrEmpty(changedFeat1.Key))
-               {
-                  Logger.Log(LogEnum.LE_VIEW_SHOW_FEATS, "CheckFor_Combats(): Change=" + changedFeat1.ToString());
-                  action = GameAction.UpdateShowFeat;
-                  SetCommand(gi, action, GameAction.DieRollActionNone, "e503a");
-                  return true;
-               }
-               //---------------------------------------
-               Logger.Log(LogEnum.LE_SHOW_COMBATS, "CheckFor_Combats(): Adding t=" + stack.Territory.ToString() + " c=" + controlledPeps.Count.ToString() + " u=" + uncontrolledPeps.Count.ToString() + " ka=" + knownAliens.Count.ToString() + " ua=" + unknownAliens.Count.ToString());
-               gi.SelectedTerritories.Add(stack.Territory);
                action = GameAction.CombatsSelect;
                SetCommand(gi, action, GameAction.DieRollActionNone, "e011t");
             }
          }
+         //---------------------------------------
          if (GameAction.CombatsSelect == action)
             return true;
+         //---------------------------------------
          CompleteCombatPhase(gi);
          if (false == CheckForIterogations(gi, ref action))
          {

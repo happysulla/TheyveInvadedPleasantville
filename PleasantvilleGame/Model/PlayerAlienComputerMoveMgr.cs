@@ -245,16 +245,13 @@ namespace PleasantvilleGame
          {
             foreach (IMapItem mi in stack.MapItems)
             {
-               bool isAlien = mi.IsAlien();
-               if ((true == mi.IsMovingThisTurn) || (true == mi.IsKnockedout) || (true == mi.IsTiedUp) || (true == mi.IsKilled) || ("Zebulon" == mi.Name) || (((true == mi.IsStunned) || (true == mi.IsWary)) && (false == isAlien)))
+               if ((true == mi.IsMovingThisTurn) || (true == mi.IsKnockedout) || (true == mi.IsTiedUp) || (true == mi.IsKilled) || ("Zebulon" == mi.Name) || (((true == mi.IsStunned) || (true == mi.IsWary))))
                   continue;
                else if (true == mi.IsControlled)
                   townPeoples.Add(mi);
-               else if ( (true == mi.IsAlienUnknown) || (false == isAlien) )
-                  unknowns.Add(mi);
-               }
+            }
          }
-         if ((0 == townPeoples.Count) || (0==unknowns.Count) ) // do nothing
+         if (0 == townPeoples.Count) // do nothing
             return true;
          townPeoples = townPeoples.Shuffle();
          //------------------------------------
@@ -293,9 +290,9 @@ namespace PleasantvilleGame
             IMetricAlienMoves alienMoveMetrics = new MetricAlienMoves();
             foreach (Territory t in nonOverlappingTerritories)
             {
-               IStack? stack = proposedStacks.Find(t);
-               int stackCount = Territory.GetStackingCount(stack, candidate);
-               if (MAX_STACKING_COUNT < stackCount)
+               IStack? stack1 = proposedStacks.Find(t);
+               int stackCount1 = Territory.GetStackingCount(stack1, candidate);
+               if (MAX_STACKING_COUNT < stackCount1)
                   continue;
                IMetricAlienMove mam = new MetricAlienMove(candidate, t);
                mam.MetricDenyTown = 100; // this gets added to MetricTotal in SetTotalMetric()
@@ -368,7 +365,7 @@ namespace PleasantvilleGame
                foreach (IMapItem closeMapItem in closeMapItems)
                {
                   bool isControlledButNotStunned = ((true == closeMapItem.IsControlled) && (false == closeMapItem.IsStunned));
-                  if ((true == closeMapItem.IsSurrendered) || (true == closeMapItem.IsKnockedout) || (true == closeMapItem.IsKilled) || ("Zebulon" == closeMapItem.Name) || (true==isControlledButNotStunned) )
+                  if ((true == closeMapItem.IsSurrendered) || (true == closeMapItem.IsKilled) || ("Zebulon" == closeMapItem.Name) || (true==isControlledButNotStunned) )
                      continue;
                   if ((true == closeMapItem.IsMovingThisTurn) && (true == candidate.IsMovingThisTurn))
                      continue;
@@ -388,10 +385,10 @@ namespace PleasantvilleGame
                   bool isCloseMapItemWithinRange = Territory.IsMapItemWithinRange(closeMapItem, candidate.TerritoryCurrent);
 
                   //------------------------------------------
-                  if ((closeMapItemStackCount <= MAX_STACKING_COUNT) && (false == candidate.IsMovingThisTurn) && (true == isCandidateWithinRange) && (false == closeMapItem.IsWary) && (false == closeMapItem.IsStunned))
+                  if ((closeMapItemStackCount <= MAX_STACKING_COUNT) && (false == candidate.IsMovingThisTurn) && (true == isCandidateWithinRange))
                      mamCandidateMove.SetTotalMetric(wf, cpd, proposedStacks);
                   //------------------------------------------
-                  if ((candidateStackCount <= MAX_STACKING_COUNT) && (false == closeMapItem.IsMovingThisTurn) && (true == isCloseMapItemWithinRange))
+                  if ((candidateStackCount <= MAX_STACKING_COUNT) && (false == closeMapItem.IsMovingThisTurn) && (true == isCloseMapItemWithinRange) && (false == closeMapItem.IsKnockedout) && (false == closeMapItem.IsTiedUp) && (false == closeMapItem.IsWary) && (false == closeMapItem.IsStunned))
                      mamCandidateMove.SetTotalMetric(wf, cpd, proposedStacks);
                   //------------------------------------------
                   if (0 == mamCloseItemMove.MetricTotal && 0 == mamCandidateMove.MetricTotal)

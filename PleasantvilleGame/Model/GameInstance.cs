@@ -48,6 +48,7 @@ namespace PleasantvilleGame
       public IMapItems DeadPeople { set; get; } = new MapItems();
       public IMapItem Zebulon { set; get; } = new MapItem("Zebulon", 0.8, "ZebulonBlack", new Territory(), 0, 0, 10);
       public IMapItemCombat MapItemCombat { set; get; } = new MapItemCombat();
+      public IMapItemCombats MapItemCombats { set; get; } = new MapItemCombats();
       //------------------------------------------------
       public int NumTownGuessesForZebulonLocation { set; get; } = 0;
       //public string NextAction { set; get; } = "";

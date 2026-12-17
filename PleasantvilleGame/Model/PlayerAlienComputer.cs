@@ -134,6 +134,202 @@ namespace PleasantvilleGame
       {
          return true;
       }
+      public bool CheckForCombat(IGameInstance gi, IStack stack)
+      {
+         // Determine if any territories are combat for alien
+         // Respond in a time of 1-5 seconds
+         // Want to fight Town if behind on Influence and game turn is advance
+         // Want to fight Wary townpeople
+         IMapItemCombat combat = new MapItemCombat(stack.Territory);
+         //--------------------------------
+         IMapItems attackers = new MapItems(); // assume attackers are aliens until shown otherwise
+         IMapItems defenders = new MapItems();
+         IMapItems controlledPeps = new MapItems();
+         IMapItems uncontrolledPeps = new MapItems();
+         IMapItems aliens = new MapItems();
+         IMapItems waryPeps = new MapItems();
+         foreach (MapItem mi in stack.MapItems)
+         {
+            if ((true == mi.IsKilled) || (true == mi.IsKnockedout) || (true == mi.IsTiedUp) || (true == mi.IsStunned) || (("Zebulon" == mi.Name) && (false == mi.IsAlienKnown)))
+               continue;
+            if (true == mi.IsControlled)
+               controlledPeps.Add(mi);
+            else if ((true == mi.IsAlienKnown) || (true == mi.IsAlienUnknown))
+               aliens.Add(mi);
+            else
+            {
+               uncontrolledPeps.Add(mi);
+               if (true == mi.IsWary) // alien can attack wary people
+                  waryPeps.Add(mi);
+            }
+         }
+         if (0 == aliens.Count) // if there is no aliens, town player may be attacking uncontrolled
+            return true;
+         //--------------------------------
+         int alienCombat = 0;
+         int unknownAlienCount = 0;
+         aliens = aliens.SortOnCombat();
+         int maxAlienPeople = Math.Min(3, aliens.Count);
+         for (int i = 0; i < maxAlienPeople; i++)
+         {
+            IMapItem? mi = aliens[i];
+            if (null == mi)
+            {
+               Logger.Log(LogEnum.LE_ERROR, "PlayerAlienComputer.Check_ForCombat(): alien mi=null");
+               return false;
+            }
+            alienCombat += mi.Combat;
+            if (true == mi.IsAlienUnknown)
+               unknownAlienCount++;
+            attackers.Add(mi);
+         }
+         //--------------------------------
+         int townCombat = 0;
+         controlledPeps = controlledPeps.SortOnCombat();
+         int maxTownPeople = Math.Min(3, controlledPeps.Count);
+         for(int i=0; i<maxTownPeople; i++)
+         {
+            IMapItem? mi = controlledPeps[i];
+            if( null == mi )
+            {
+               Logger.Log(LogEnum.LE_ERROR, "PlayerAlienComputer.Check_ForCombat(): town mi=null");
+               return false;
+            }
+            townCombat += mi.Combat;
+            defenders.Add(mi);
+         }
+         Logger.Log(LogEnum.LE_SHOW_ALIEN_METRIC_COMBAT_DETAILS, "PlayerAlienComputer.Check_ForCombat(): a=" + attackers.ToString() + "(" + alienCombat.ToString() + ")d=" + defenders.ToString() + "(" + townCombat.ToString() + ")" );
+         //-----------------------------------------------------
+         double threshold = 0;
+         int waryCombat = 0;
+         if ( 0 < townCombat )
+         {
+            int diff = alienCombat - townCombat;
+            if (9 < diff)
+               threshold = (80 + Utilities.RandomGenerator.Next(10));
+            else if (6 < diff)
+               threshold = (70 + Utilities.RandomGenerator.Next(15));
+            else if (3 < diff)
+               threshold = (35 + Utilities.RandomGenerator.Next(20));
+            else if (0 < diff)
+               threshold = (0 + Utilities.RandomGenerator.Next(25));
+            else if (-1 < diff)
+               threshold = (-20 + Utilities.RandomGenerator.Next(30));
+            else if (-3 < diff)
+               threshold = (-40 + Utilities.RandomGenerator.Next(50));
+            else if (-6 < diff)
+               threshold = (-50 + Utilities.RandomGenerator.Next(60));
+            else if (-9 < diff)
+               threshold = (-60 + Utilities.RandomGenerator.Next(70));
+            Logger.Log(LogEnum.LE_SHOW_ALIEN_METRIC_COMBAT_DETAILS, "PlayerAlienComputer.Check_ForCombat(): 1--t=" + threshold.ToString());
+            //--------------------------
+            int totalInfluence = 0;
+            int controlledInfluence = 0;
+            foreach (IStack stack1 in gi.Stacks)
+            {
+               foreach (MapItem mi in stack1.MapItems)
+               {
+                  if ((true == mi.IsKilled) || (true == mi.IsKnockedout) || (true == mi.IsStunned) || (true == mi.IsTiedUp))
+                     continue;
+                  else if (true == mi.IsControlled)
+                  {
+                     controlledInfluence += mi.Influence;
+                     totalInfluence += mi.Influence;
+                  }
+                  else if (true == mi.IsAlienKnown)
+                     totalInfluence += mi.Influence;
+                  else if (true == mi.IsAlienUnknown)
+                     totalInfluence += mi.Influence;
+                  else
+                     totalInfluence += mi.Influence;
+               }
+            }
+            int halfInfluence = (int)((double)totalInfluence * 0.5);
+            double percentage = (int)(100.0 * controlledInfluence / halfInfluence);
+            Logger.Log(LogEnum.LE_SHOW_ALIEN_METRIC_COMBAT_DETAILS, "PlayerAlienComputer.Check_ForCombat(): 1/2=" + halfInfluence.ToString() + " %=" + percentage.ToString("F1"));
+            //--------------------------
+            double turnMultiplier = 0.0;
+            if (gi.GameTurn < 8) // once we reach turn 8, the influence factor becomes more relevant. Use exponential cumulative distribution function as a multiplier
+               turnMultiplier = 0;
+            else
+               turnMultiplier =  1.0 - Math.Exp(-1.5 * (gi.GameTurn - 8));
+            Logger.Log(LogEnum.LE_SHOW_ALIEN_METRIC_COMBAT_DETAILS, "PlayerAlienComputer.Check_ForCombat(): gt=" + gi.GameTurn.ToString() + " x=" + turnMultiplier.ToString("F1"));
+            //--------------------------
+            // if turn11, muliplier = 0.98
+            // if turn8, muliplier = 0.77
+            if (gi.GameTurn < 8)
+            {
+               threshold *= 0.2; // only 20% comes from original caluculation
+               threshold += 0.8 * (turnMultiplier * percentage); // 80% comes from influence caluculation
+            }
+            Logger.Log(LogEnum.LE_SHOW_ALIEN_METRIC_COMBAT_DETAILS, "PlayerAlienComputer.Check_ForCombat(): 2--t=" + threshold.ToString());
+         }
+         else
+         {
+            waryPeps = waryPeps.SortOnCombat();
+            int maxWaryPeople = Math.Min(3, waryPeps.Count);
+            for (int i = 0; i < maxWaryPeople; i++)
+            {
+               IMapItem? mi = waryPeps[i];
+               if (null == mi)
+               {
+                  Logger.Log(LogEnum.LE_ERROR, "PlayerAlienComputer.Check_ForCombat(): wary mi=null");
+                  return false;
+               }
+               waryCombat += mi.Combat;
+               defenders.Add(mi);
+            }
+            int diff = alienCombat - waryCombat;
+            if (9 < diff)
+               threshold = (90 + Utilities.RandomGenerator.Next(10));
+            else if (6 < diff)
+               threshold = (80 + Utilities.RandomGenerator.Next(20));
+            else if (3 < diff)
+               threshold = (40 + Utilities.RandomGenerator.Next(20));
+            else if (0 < diff)
+               threshold = (10 + Utilities.RandomGenerator.Next(25));
+            else if (-1 < diff)
+               threshold = (-20 + Utilities.RandomGenerator.Next(35));
+            else if (-3 < diff)
+               threshold = (-40 + Utilities.RandomGenerator.Next(55));
+            else if (-6 < diff)
+               threshold = (-50 + Utilities.RandomGenerator.Next(65));
+            else if (-9 < diff)
+               threshold = (-60 + Utilities.RandomGenerator.Next(75));
+            Logger.Log(LogEnum.LE_SHOW_ALIEN_METRIC_COMBAT_DETAILS, "PlayerAlienComputer.Check_ForCombat(): 3--t=" + threshold.ToString());
+         }
+         //-----------------------------------------------------
+         int randNum = Utilities.RandomGenerator.Next(100);
+         Logger.Log(LogEnum.LE_SHOW_ALIEN_METRIC_COMBAT_DETAILS, "PlayerAlienComputer.Check_ForCombat(): 3--t=" + threshold.ToString() + " rn=" + randNum.ToString());
+         if (randNum < threshold) // initiate combat if random number below threshold
+         {
+            foreach (IMapItem mi in attackers) // all attackers become visible
+            {
+               if ( true == mi.IsAlienUnknown)
+                  gi.AddKnownAlien(mi);
+            }
+            IMapItems temp = defenders;
+            if ( 0 < townCombat )
+            {
+               if (alienCombat < townCombat)
+               {
+                  defenders = attackers;
+                  attackers = temp;
+               }
+            }
+            else
+            {
+               if (alienCombat < waryCombat)
+               {
+                  defenders = attackers;
+                  attackers = temp;
+               }
+            }
+            gi.MapItemCombats.Add(combat);
+            Logger.Log(LogEnum.LE_SHOW_ALIEN_METRIC_COMBAT_ADD, "PlayerAlienComputer.Check_ForCombat(): adding combat=" + combat.ToString());
+         }
+         return true;
+      }
       public bool ShowPossibleTakeover(IGameInstance gi)
       {
          gi.SelectedTerritories.Clear();

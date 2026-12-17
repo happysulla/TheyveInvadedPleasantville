@@ -61,6 +61,11 @@ namespace PleasantvilleGame
          Logger.Log(LogEnum.LE_ERROR, "PlayerAlienHuman.Block_TownMove(): not implemented");
          return false;
       }
+      public bool InitiateCombat(IGameInstance gi)
+      {
+         Logger.Log(LogEnum.LE_ERROR, "PlayerAlienHuman.Initiate_Combat(): not implemented");
+         return false;
+      }
       public bool ShowPossibleTakeover(IGameInstance gi)
       {
          Logger.Log(LogEnum.LE_ERROR, "PlayerAlienHuman.Show_Takeover(): not implemented");

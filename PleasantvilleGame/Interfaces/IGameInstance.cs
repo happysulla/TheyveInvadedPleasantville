@@ -57,6 +57,7 @@ namespace PleasantvilleGame
       IMapItems DeadPeople { set; get; }
       IMapItem Zebulon { set; get; }
       IMapItemCombat MapItemCombat { set; get; }
+      IMapItemCombats MapItemCombats { set; get; }
       //----------------------------------------------
       int NumTownGuessesForZebulonLocation { set; get; }
       //string PlayerTurn { set; get; }
